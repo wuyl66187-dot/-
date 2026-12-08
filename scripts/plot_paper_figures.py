@@ -36,10 +36,12 @@ AMBER = "#A84D26"
 PALE_AMBER = "#FCF1E9"
 
 
-def configure_fonts(font_path):
+def configure_fonts(font_path=None, *, english_only=False):
     if font_path:
         font_manager.fontManager.addfont(font_path)
         family = font_manager.FontProperties(fname=font_path).get_name()
+    elif english_only:
+        family = "DejaVu Sans"
     else:
         names = {font.name for font in font_manager.fontManager.ttflist}
         candidates = ("Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "SimHei")
@@ -134,27 +136,33 @@ def transport_network():
 
 
 def cost_frontier():
-    fig, ax = canvas("放宽交付期限可降低运输成本", "单港年提升 17.9 万吨  ·  基准运力情景")
+    fig, ax = canvas("Minimum transport cost vs. delivery time",
+                     "Baseline capacity | 179,000 t of annual lift per harbor")
     # 第一问解题稿前沿选点。横轴使用原始月数除以 12。
     months = [564, 576, 600, 660, 720, 900, 1200, 1800, 2160, 2236, 2237]
     costs = [101.897, 101.509, 100.735, 98.801, 96.867, 91.067, 81.401, 62.069, 50.470, 48.021, 48.000]
     years = [month / 12 for month in months]
-    ax.set(xlim=(42, 196), ylim=(42, 126), xlabel="工期（年）", ylabel="最低运输成本（万亿美元）")
+    ax.set(xlim=(42, 196), ylim=(42, 126), xlabel="Delivery time (years)",
+           ylabel="Minimum cost (trillion 2024 USD)")
     ax.set_xticks([50, 75, 100, 125, 150, 175])
     ax.set_yticks([50, 70, 90, 110])
     ax.grid(axis="y")
     ax.plot(years, costs, color=VIOLET, lw=2.2, marker="o", ms=3.8)
     ax.scatter(62.75, 120.005, marker="s", s=38, color=TEAL, zorder=3)
-    label(ax, 62.75, 120.005, "最快纯地面 · 120.005", (9, 0), TEAL)
+    label(ax, 62.75, 120.005, "Earliest ground-only: 120.005", (9, 0), TEAL)
     ax.scatter(years[-1], costs[-1], marker="D", s=38, color=TEAL, zorder=4)
-    ax.annotate("最快纯电梯 · 48.000", (years[-1], costs[-1]), xytext=(-12, 36),
-                textcoords="offset points", ha="right", va="center", fontsize=9.5, color=TEAL,
-                arrowprops={"arrowstyle": "-", "color": TEAL, "lw": 0.9, "shrinkB": 5})
+    ax.annotate("Earliest elevator-only: 48.000", (years[-1], costs[-1]), xytext=(184, 71),
+                ha="right", va="center", fontsize=9.5, color=TEAL,
+                arrowprops={"arrowstyle": "->", "color": TEAL, "lw": 1,
+                            "relpos": (1, 0), "shrinkB": 6})
     ax.scatter(50, 100.735, s=90, facecolor=VIOLET, edgecolor="white", linewidth=1.4, zorder=5)
-    label(ax, 50, 100.735, "50 年 · 100.735", (12, -23), VIOLET)
-    label(ax, 47, 101.897, "47 年", (-4, 12), VIOLET)
-    label(ax, 60, 96.867, "60 年", (12, 15), VIOLET)
-    note(fig, "紫线连接最低成本前沿选点 · 工期从 47 年放宽至 50 年，运输费下降约 1.162 万亿美元。")
+    ax.annotate("50 years: 100.735", (50, 100.735), xytext=(54, 78),
+                ha="left", va="center", fontsize=9.5, color=VIOLET,
+                arrowprops={"arrowstyle": "->", "color": VIOLET, "lw": 1,
+                            "relpos": (0, 1), "shrinkB": 6})
+    label(ax, 47, 101.897, "47 yr", (-6, 12), VIOLET)
+    label(ax, 60, 96.867, "60 yr", (9, 14), VIOLET)
+    note(fig, "The 50-year plan costs USD 1.162 trillion less than the 47-year plan.")
     return fig
 
 
@@ -182,25 +190,30 @@ def downtime_shortfall():
 
 
 def recovery_threshold():
-    fig, ax = canvas("50 年按期率在停飞 4 至 5 天之间跨过 95%",
-                     "十处地面场可用  ·  每班货损概率 0.1%  ·  每个情景 1,000 条仿真路径")
+    fig, ax = canvas("The 95% target falls between 4 and 5 days",
+                     "Ten-site policy | 0.1% cargo loss per attempt | 1,000 paths per case")
     days = [4, 5, 6, 14]
     rates = [100, 68.7, 0.1, 0]
     intervals = [(99.62, 100), (65.76, 71.50), (0.02, 0.56), (0, 0.38)]
-    ax.axvspan(4, 5, color=PALE_VIOLET, lw=0)
+    positions = range(len(days))
+    ax.axvspan(-0.23, 1.23, color=PALE_VIOLET, lw=0)
     ax.axhline(95, color=AMBER, lw=1.4, ls="--")
-    for day, rate, (low, high) in zip(days, rates, intervals):
+    for position, rate, (low, high) in zip(positions, rates, intervals):
         color = TEAL if rate >= 95 else VIOLET
-        ax.errorbar(day, rate, yerr=[[rate - low], [high - rate]], fmt="o", color=color,
-                    capsize=4, lw=1.5, ms=6.5, zorder=3)
-        label(ax, day, rate, f"{rate:g}%", (0, 11), color, align="center")
-    label(ax, 14.25, 95, "95% 目标", (0, 8), AMBER, align="right")
-    ax.set(xlim=(3.2, 14.6), ylim=(-8, 112), xlabel="每次事故导致的局部停飞（天）",
-           ylabel="600 个月内完工的样本比例")
-    ax.set_xticks(days)
+        ax.errorbar(position, rate, yerr=[[rate - low], [high - rate]], fmt="o",
+                    markerfacecolor="white", markeredgewidth=1.25, color=color,
+                    capsize=5, capthick=1.2, lw=1.5, ms=4, zorder=3)
+        label(ax, position, rate, f"{rate:g}%", (0, 11), color, align="center")
+        interval = f"{low:.2f}% to {high:.2f}%"
+        ax.text(position, 20 if rate < 1 else rate - 18, interval, ha="center", va="center",
+                fontsize=8, color=MUTED)
+    label(ax, 3.27, 95, "95% target", (0, 8), AMBER, align="right")
+    ax.set(xlim=(-0.43, 3.43), ylim=(-7, 114), xlabel="Local grounding duration (days)",
+           ylabel="Share complete by month 600")
+    ax.set_xticks(positions, days)
     ax.set_yticks([0, 25, 50, 75, 100], ["0%", "25%", "50%", "75%", "100%"])
     ax.grid(axis="y")
-    note(fig, "误差线为 95% Wilson 区间 · 停飞范围限于发生事故的本场或本港。")
+    note(fig, "Capped bars and printed ranges show 95% Wilson intervals.")
     return fig
 
 
@@ -281,23 +294,26 @@ def electricity_crossover():
 
 
 def environmental_budget():
-    fig, ax = canvas("双排放预算下，低碳供电缩短工期", "各上限均按原 50 年混合排班的排放水平计取",
-                     bounds=(0.43, 0.19, 0.51, 0.54))
-    labels = ["基准电力 · 仅累计温室气体 75%", "基准电力 · 仅年度黑碳 75%",
-              "基准电力 · 双预算 75%", "低碳电力 · 双预算 75%"]
+    fig, ax = canvas("Earliest completion under 75% emissions caps",
+                     "Caps are measured against emissions from the original 50-year hybrid plan.",
+                     bounds=(0.40, 0.19, 0.54, 0.54))
+    labels = ["Baseline grid | cumulative GHG", "Baseline grid | annual black carbon",
+              "Baseline grid | both caps", "Clean grid | both caps"]
     months = [653, 734, 943, 734]
     colors = ["#8996AB", "#8996AB", VIOLET, TEAL]
     ax.barh(range(4), months, height=0.52, color=colors)
     ax.axvline(600, color=AMBER, ls=(0, (4, 2)), lw=1.65, zorder=4)
-    label(ax, 600, -0.6, "50 年目标", (0, 7), AMBER, align="center")
+    ax.annotate("50-year target", (600, -0.57), xytext=(8, 0), textcoords="offset points",
+                va="center", color=AMBER, fontsize=9.5,
+                bbox={"facecolor": "white", "edgecolor": "none", "alpha": 0.94, "pad": 2})
     for row, (month, color) in enumerate(zip(months, colors)):
         label(ax, month, row, f"{month}", (7, 0), color if row >= 2 else INK)
-    ax.set(xlim=(0, 1050), ylim=(3.57, -0.8), xlabel="最早完工工期（月）")
+    ax.set(xlim=(0, 1050), ylim=(3.57, -0.83), xlabel="Earliest completion (months)")
     ax.set_yticks(range(4), labels)
     ax.set_xticks([0, 200, 400, 600, 800, 1000])
     ax.yaxis.set_tick_params(pad=9)
     ax.grid(axis="x")
-    note(fig, "电力碳强度由 350 降至 50 g CO₂e/kWh 后，双预算工期减少 209 个月，仍超过 50 年目标。")
+    note(fig, "Reducing grid intensity from 350 to 50 g CO₂e/kWh saves 209 months under both caps.")
     return fig
 
 
@@ -317,15 +333,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out-dir", type=Path, default=Path(__file__).resolve().parents[1] / "output" / "figures")
     parser.add_argument("--font", type=Path, help="支持简体中文的字体文件路径")
+    parser.add_argument("--revised-only", action="store_true", help="Export revised English Figures 2, 4 and 8")
     args = parser.parse_args()
-    configure_fonts(args.font)
+    configure_fonts(args.font, english_only=args.revised_only)
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    for stem, plot in FIGURES:
+    figures = [pair for pair in FIGURES if pair[0][:2] in {"02", "04", "08"}] if args.revised_only else FIGURES
+    for stem, plot in figures:
         fig = plot()
         fig.savefig(args.out_dir / f"{stem}.png", dpi=300)
-        fig.savefig(args.out_dir / f"{stem}.pdf", metadata={"CreationDate": None})
+        fig.savefig(args.out_dir / f"{stem}.pdf", dpi=300, metadata={"CreationDate": None})
         plt.close(fig)
-    print(f"Wrote {len(FIGURES)} figures in PNG and PDF to {args.out_dir}")
+    print(f"Wrote {len(figures)} figures in PNG and PDF to {args.out_dir}")
 
 
 if __name__ == "__main__":
