@@ -1,0 +1,430 @@
+% !TeX program = xelatex
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array}
+\usepackage{graphicx,placeins}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{hyperref}
+\hypersetup{hidelinks,pdftitle={2026 MCM B 题：月球基地运输与保障}}
+\setlength{\parskip}{0.25em}
+\setlength{\emergencystretch}{1em}
+\renewcommand{\arraystretch}{1.12}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\coeq}{\ensuremath{\mathrm{CO_2e}}}
+\graphicspath{{output/figure_revision/}}
+\newcounter{supportfig}
+\renewcommand{\thesupportfig}{\Alph{supportfig}}
+\newcommand{\paperfig}[3]{%
+  \begin{figure}[htbp]
+    \centering\includegraphics[width=\linewidth]{#1}
+    \caption{#2}\label{#3}
+  \end{figure}%
+}
+\newcommand{\supportfig}[3]{%
+  \begin{figure}[htbp]
+    \refstepcounter{supportfig}\label{#3}
+    \centering\includegraphics[width=\linewidth]{#1}
+    \caption*{\textbf{图 \thesupportfig.} #2}
+  \end{figure}%
+}
+
+\begin{document}
+\pagestyle{plain}
+
+\noindent 2026 MCM \hfill Problem B
+\begin{center}
+  \LARGE\bfseries 月球基地的运输调度、供水保障与排放约束
+\end{center}
+\section*{摘要}
+自 2050 年起向月面交付一亿公吨建材，并为十万居民保障首年供水。本文建立两条运输路线共用的月度质量账和整数发射模型，再把运输故障、水库存及排放预算分别纳入排程。费用以 2024 年不变美元计，运力、成本及故障概率均按给定情景比较。
+
+\textbf{运输成本与工期。} 当每座银河港年提升 17.9 万吨、火箭每班交付 125 吨、十处地面场合计最多 12,775 班/年时，纯电梯、纯地面火箭和混合方案的最短工期依次为 186 年 5 个月、62 年 9 个月及 47 年，对应运输费为 48.000、120.005 及 101.897 万亿美元。将期限放宽至 50 年，最低成本为 100.735 万亿美元，由电梯交付 26.76\%、六处地面场交付其余部分。若 17.9 万吨/年是三港合计，混合方案至少需要 56 年 5 个月。
+
+\textbf{故障与恢复。} 单港损失 30 个满负荷日，两种停机时序均使固定混合方案延误一个月，集中停机的单月最大到货缺口为 14,671 吨，分散停机为 2,410 吨。若每班货损概率为 0.1\%，且每次事故造成 14 天局部停飞，开放十处地面场的方案在第 668 月前完工的样本比例为 96.9\%。同一策略下，50 年期限的 95\% 保障边界位于 4 至 5 天局部停飞之间。
+
+\textbf{首年供水。} 基准年净耗水 36,500 吨，计入装填和年末储备后须交付 44,500 吨净水。月初常态补给下，50 年混合方案可于 2100 年 1 月 1 日入住。若要求 90 天无主路线到货期间仍保持 60 日储备，入住前须交付 17,000 吨净水，追加运输费约 370.19 亿美元。
+
+\textbf{环境约束。} 恒定电力碳强度为 350 g \coeq/kWh 时，50 年混合方案累计排放约 22.51 亿吨 \coeq{} 和 770.5 万吨高空黑碳。满载电梯路线的单位温室气体排放在约 71.5 g \coeq/kWh 以下低于地面火箭。若累计温室气体与年度黑碳上限同时降至原排班的 75\%，基准供电下需 943 个月，供电强度降至 50 g \coeq/kWh 后仍需 734 个月。因此，50 年期限应在运力、恢复速度、低碳供电与单班黑碳均通过验证后确定。
+
+\medskip
+\noindent\textbf{关键词}\quad 太空电梯，整数调度，运输可靠性，月面水库存，环境预算
+\clearpage
+\tableofcontents
+\clearpage
+
+\section{研究框架与运输拓扑}\label{sec:framework}
+三座银河港各以两条缆绳连接两座顶点锚，提升后经锚点火箭转运。十处地面发射场可直接向月面交付。图~\ref{fig:topology} 展示共享月度质量账如何将实际发货、锚点库存、在途量、月面到货和损失传给成本、故障可靠性、供水库存及环境排放模块。
+\supportfig{A_model_topology}{地月运输拓扑和共享质量账。两条路线的交付量为基准 50 年混合方案。}{fig:topology}
+\FloatBarrier
+
+\section{问题一：建材运输的工期和成本}\label{sec:q1}
+\subsection{需求、运输边界与参数}
+题目给出三座银河港和十处候选地面发射场，要求从 2050 年起向月面交付 $M=10^8$ 公吨建材\cite{comap}。银河港经过电梯提升与顶点锚火箭转运，地面火箭直接运抵月面。工期以累计月面到货达标的首月为准。电梯与现有场址在开工时可用，费用包含项目增量提升、发射和地面场使用费。成本以 2024 年不变美元计，主计算不折现。
+
+\begin{table}[htbp]
+\centering\small
+\caption{基准运输输入及对照口径}\label{tab:transport-inputs}
+\begin{tabularx}{\textwidth}{@{}lYY@{}}
+\toprule
+参数 & 基准 & 对照情景\\
+\midrule
+提升能力 & 每港 179,000 吨/年，共 537,000 吨/年 & 三港合计 179,000 吨/年并均分\\
+顶点锚合并班次 & 每港 1,432 班/年，合并港内两座锚 & 系统口径每港 478 班/年，另测半档及 1.5 倍档\\
+地面场总班次 & 12,775 班/年，相当于日均 35 班 & 历史量级 236 班/年，十倍扩产 2,360 班/年\\
+单班到月载荷 & 地面和锚点均为 125 吨 & 地面另测 100 吨和 150 吨\\
+航段时滞 & 提升、锚点转运、地面直飞各一月 & $(0,0,0)$ 或 $(1,1,2)$ 月\\
+提升和发射 & 提升 6 万美元/吨，锚点及地面每班 5,250 万和 1.5 亿美元 & 成本另设低、高档\\
+地面场费用 & 一次性启用 2 亿美元/场，使用月按 500 万美元/年折算 & 边际用费允许按月购买\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+地面场权重按 2023 至 2025 年各场轨道发射尝试量峰值确定，最低取 1。基准档以最大余数法按权重分配 12,775 班。历史统计用于分配情景能力，月面货运能力及 2050 年成本采用工程估算\cite{q1}。顶点锚初始库存和三个航段初始在途量为零，问题一按库容充足求解。
+\paperfig{01_transport_network}{50 年混合方案的两条运输路径、航段时滞和实际到货量。}{fig:route}
+
+\subsection{月度整数运输模型}
+以 $t=1$ 表示 2050 年 1 月。设 $x_{h,t}$、$a_{h,t}$ 和 $b_{j,t}$ 分别为港 $h$ 的提升量、锚点发运量及场 $j$ 的直飞发运量，$m_{h,t}$ 和 $n_{j,t}$ 为两种火箭的整数班次，$I_{h,t}$ 为月末锚库存。设 $y_j,u_{j,t}\in\{0,1\}$ 分别表示地面场启用及当月使用。年上限 $K$ 对应的整数场月容量为
+\begin{equation}
+ k(K,t)=\left\lfloor \frac{Kt}{12}\right\rfloor-
+         \left\lfloor \frac{K(t-1)}{12}\right\rfloor .
+\end{equation}
+设 $d_E,d_A,d_R$ 为三个航段的时滞，$L_h$ 为年提升能力，$P_A,P_R$ 为单班载荷。给定交付期限 $H$，模型为
+\begin{align}
+ 0\le x_{h,t}&\le L_h/12, \nonumber\\
+ I_{h,t}&=I_{h,t-1}+x_{h,t-d_E}-a_{h,t}\ge0, \nonumber\\
+ 0\le a_{h,t}&\le P_A m_{h,t}, & 0\le m_{h,t}&\le k(K_h^A,t), \nonumber\\
+ 0\le b_{j,t}&\le P_R n_{j,t}, & 0\le n_{j,t}&\le k(K_j^R,t)u_{j,t},\quad u_{j,t}\le y_j, \nonumber\\
+ Q_t&=\sum_h a_{h,t-d_A}+\sum_j b_{j,t-d_R}, &
+ \sum_{t=1}^H Q_t&=M .
+ \label{eq:transport}
+\end{align}
+允许先接收当月提升到货再装载锚点火箭。开工前发运量为零，截止月后的到货对应发运量为零，且 $I_{h,H}=0$。纯电梯关闭地面班次，纯地面关闭提升及锚点班次，混合路线要求每路至少交付 125 吨。火箭允许部分装载，费用按整班计取。给定期限的目标函数为
+\begin{equation}
+ \min\ C(H)=
+ \sum_j S_jy_j+\sum_{t=1}^H
+ \left[\sum_h(c_E x_{h,t}+c_A m_{h,t})
+       +\sum_j(c_R n_{j,t}+F_j u_{j,t}/12)\right],
+ \label{eq:cost}
+\end{equation}
+其中 $c_E,c_A,c_R$ 为单位提升及发射费用，$S_j,F_j$ 为场址启用及年度可用费用。依次改变 $H$ 可得到最低成本随交付期限的变化。
+
+\subsection{运力上界与最低成本排班}
+单港累计锚点发运上界按 $B_0=0$ 及下式递推
+\begin{equation}
+ B_t=\min\!\left\{\frac{L_h}{12}(t-d_E)_+,\
+                       B_{t-1}+P_A k(K_h^A,t)\right\}.
+\end{equation}
+其中 $(z)_+=\max(z,0)$。截至 $H$ 的月面到货上界为 $B_{(H-d_A)_+}$。地面场 $j$ 至多有 $\lfloor K_j^R(H-d_R)_+/12\rfloor$ 个班次可按时到月。由两条路线的容量判断可行性，再二分求最早可行月。
+
+对给定电梯交付量，将每港预定班次放在截止前最晚的可用窗口。若截至月 $s$ 的可提升量为 $U_s$，之后剩余 $V_s$ 班，安排 $m$ 班时单港最大交付量为 $\min_s[U_s+P_A\min(m,V_s)]=\min(B_{(H-d_A)_+},P_A m)$。各港满载班次与最多一个余载班次按可承运质量排序，取满足目标的最短前缀。给定地面班数，枚举十场的 $2^{10}$ 个子集。各子集按容量从大到小选择场月，使总班次达标且使用月数最少，再加启用费择优。混合方案从最少可行地面班数开始比较锚点整班断点。越过余载断点后，每多一班地面火箭的费用超过可节省的提升及锚点发射费用，地面固定费用也不下降，故可终止搜索。核验项包括实际到货、锚点库存、发射上限及截止期。
+
+\subsection{最早完工与 50 年排班}
+\begin{table}[htbp]
+\centering\small
+\caption{三类方案在其最早完工月的运输成本}\label{tab:routes}
+\begin{tabularx}{\textwidth}{@{}Ylrrr@{}}
+\toprule
+提升口径 & 路线 & 最早月数 & 完工月 & 万亿美元\\
+\midrule
+单港 17.9 万吨/年 & 纯电梯 & 2,237 & 2236-05 & 48.000\\
+两种口径通用 & 纯地面 & 753 & 2112-09 & 120.005\\
+单港 17.9 万吨/年 & 混合 & 564 & 2096-12 & 101.897\\
+三港共 17.9 万吨/年 & 纯电梯 & 6,706 & 2608-10 & 48.000\\
+三港共 17.9 万吨/年 & 混合 & 677 & 2106-05 & 112.755\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+主口径下，三条路线的期限各提前一月时，最大到货分别为 99,971,500、99,937,250 和 99,890,875 吨，均低于目标。47 年混合方案相对最快纯地面方案提前 189 个月，降低运输费 18.108 万亿美元。纯电梯的满载成本为 48 万亿美元，适用于可接受更长工期且主要关注运输支出的情景。
+
+到第 600 月，主口径的电梯路线最多可交付 26,760,250 吨，纯地面最多交付 79,710,125 吨。混合至少需要 585,918 班地面发射，约相当于日均 32.11 班。三港合计口径下电梯最多交付约 8,920,167 吨，混合需要 728,639 班地面发射，高于 637,681 班的截止前可用上限。
+
+\begin{table}[htbp]
+\centering\small
+\caption{50 年最低成本混合方案的地面场分工}\label{tab:sites}
+\begin{tabularx}{\textwidth}{@{}Yrrr@{}}
+\toprule
+地面发射场 & 发射班次 & 使用场月 & 月面到货（吨）\\
+\midrule
+佛罗里达 & 294,508 & 599 & 36,813,500\\
+加利福尼亚范登堡 & 175,656 & 599 & 21,957,000\\
+新西兰马希亚 & 45,923 & 599 & 5,740,375\\
+中国太原 & 35,141 & 599 & 4,392,625\\
+哈萨克斯坦拜科努尔 & 24,309 & 599 & 3,038,625\\
+法属圭亚那库鲁 & 10,381 & 325 & 1,297,625\\
+\midrule
+合计 & 585,918 & 3,320 & 73,239,750\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+其余 26,760,250 吨经电梯提升和 214,083 班锚点火箭送达。提升、锚点转运和地面发射分别花费约 1.606、11.239 和 87.888 万亿美元，计入启用及可用费后共 100.735 万亿美元。库鲁与萨蒂什·达万的模型容量和费用相同，可互换。与 47 年方案相比，50 年期限可节约约 1.162 万亿美元。若放宽到 60 年，最低成本为 96.867 万亿美元，电梯交付比重升至 32.13\%。
+\paperfig{02_cost_frontier}{基准运力下的最小运输成本与工期前沿。纯地面点和纯电梯点各表示该路线的最早完工。}{fig:frontier}
+
+\subsection{参数敏感性}
+主口径下，地面班次降为 236 或 2,360 班/年，最快混合工期分别延至 176.75 和 120.33 年。地面载荷为 100 吨/班时，主口径下混合至少需 55.25 年。地面载荷增为 150 吨/班时，两种提升口径均可在 50 年交付。由固定的地面班次上限反推，混合 50 年可行的载荷阈值在两种提升口径下分别为 114.85 与 142.83 吨/班。锚点转运能力约减半会将主口径最快混合工期延长至 53.75 年。低、基准、高成本档下，50 年混合方案的最低运输费依次为 62.338、100.735 和 186.629 万亿美元。
+
+\FloatBarrier
+\section{问题二：故障风险与备用运力}\label{sec:q2}
+\subsection{事件调度与质量守恒}
+在第 \ref{sec:q1} 节月度模型内，提升故障按日折算月运力损失，发射窗口按日关闭，已尝试的发射按实际载荷计入货损。故障取消的班次不产生发射费，失败尝试仍计发射费用，并可从次日起关闭本场或本港的窗口。重叠停飞按窗口并集计，跨港共因事件单独测试。历史发射及复飞记录用于设定情景范围，未来的货损率、长期可用率及共因故障频率采用情景参数\cite{q2,isro}。
+
+按月核验 $X_t=Q_t^{\rm cum}+I_t^{\rm tot}+W_t+D_t^{\rm loss}$，其中 $X_t$ 为累计从地面实际发货量，右侧依次为累计月面到货、锚点库存、在途质量和累计货损。补货重复占用运力。费用在式 \eqref{eq:cost} 中按实际提升及实际尝试班次计取，货物重置、维修和备用合同另行计价。固定计划保留问题一选址及路线分工，备用计划可扩大可用场月，并经直飞承接尚未提升的任务。两种计划均仅用当期可见的库存及故障状态滚动安排。
+
+\subsection{相同总运力损失下的停机时序}
+对第 \ref{sec:q1} 节 50 年固定混合计划，只在首个运营年施加故障。分散组将损失均分至六个窗口，集中组由一个连续窗口承担。两组全年损失相同，最大单月缺口按同月无故障到货量计算。
+
+\begin{table}[htbp]
+\centering\small
+\caption{固定混合计划的确定性故障压力测试}\label{tab:det}
+\begin{tabularx}{\textwidth}{@{}Yrrr@{}}
+\toprule
+事件 & 提升损失（吨） & 最大单月缺口（吨） & 延后（月）\\
+\midrule
+单港停机 6 天，分散／集中 & 2,942 & 532／2,901 & 1／1\\
+单港停机 30 天，分散／集中 & 14,712 & 2,410／14,671 & 1／1\\
+单港停机 90 天，分散／集中 & 44,137 & 7,314／14,958 & 3／3\\
+单港半速 60 天 & 14,712 & 7,417 & 1\\
+三港同时停机 10 天 & 14,712 & 14,587 & 1\\
+佛罗里达停发 2 天 & 0 & 3,875 & 1\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+将同一对 30 天损失窗口共同平移后，分散组峰值缺口为 2,002 至 2,494 吨，集中组为 12,832 至 14,671 吨，均延后一个月。佛罗里达关闭两天导致 31 班后移，增加一个使用场月。单港锚点停发 30 天对工期的影响随起点而变，测试中延误 0 至 2 个月。若关闭发生在首批提升到锚之后，峰值待转运库存可由 15,000 吨增至 30,208 吨。供水模型因而按实际到货窗口检验库存。
+\paperfig{03_downtime_shortfall}{同等全年提升损失下，分散停机及集中停机的最大单月到货缺口。}{fig:downtime}
+
+\subsection{条件仿真与备用策略}
+为各潜在班次赋予独立伯努利失败标记，仅实际尝试时读取。策略在同一路径共享标记。地面和锚点火箭使用相同的条件货损率 $p$，事故后局部关闭 $d$ 天。训练用 256 条路径，独立评估用 1,000 条。仿真至首次达标或第 3,600 月，后者未达标时作右删失。工期报告中位数和第 95 百分位，按期率给 Wilson 区间，运输费的 CVaR 为最高成本 5\% 路径的均值\cite{q2,cvar}。
+
+\begin{table}[htbp]
+\centering\small
+\caption{固定运输计划在低货损情景下的工期及成本}\label{tab:stoch}
+\begin{tabularx}{\textwidth}{@{}Yrrrr@{}}
+\toprule
+$p=0.1\%$ 的情景 & 纯电梯 P50／P95 & 纯地面 P50／P95 & 混合 P50／P95 & 混合平均成本\\
+\midrule
+只计货损 & 2,240／2,241 & 754／754 & 601／602 & 100.836\\
+另停飞 14 天 & 2,369／2,378 & 860／867 & 692／698 & 100.836\\
+\bottomrule
+\end{tabularx}
+\par\smallskip 工期单位为月，成本单位为万亿 2024 年美元。
+\end{table}
+
+低货损率下，14 天局部停飞将固定混合计划原期限缺口从约 9.99 万吨扩大至约 1,120.72 万吨。两种高压力组合（1\% 货损加 87 天停飞、5\% 加 730 天停飞）下，固定与备用策略的评估路径均到第 3,600 月仍未达到交付目标。
+
+备用策略比较六场全部窗口、增加印度萨蒂什·达万的七场，以及开放十场。训练阶段要求按期率至少 95\%，再在合格策略中比较平均运输费加 $0.5\,\mathrm{CVaR}_{95\%}$。在 $p=0.1\%$ 且只计货损时，六场补班策略的评估样本均在 600 月内完成，P95 为 596 月。若再停飞 14 天，开放十场后评估 P95 为 667 月，至 668 月按期率为 96.90\%（95\% Wilson 区间为 95.63\% 至 97.81\%），平均运输费为 100.137 万亿美元，CVaR 为 100.301 万亿美元。延期容许电梯承担更多建材，因而平均运输费低于原固定混合计划。
+
+\begin{table}[htbp]
+\centering\small
+\caption{十处地面场可用时，停飞期对 50 年目标的影响}\label{tab:recovery}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+每次事故局部停飞 & 600 月内达标路径 & 95\% Wilson 区间 & P95 完工月\\
+\midrule
+4 天 & 1,000／1,000 & 99.62\%--100\% & 595\\
+5 天 & 687／1,000 & 65.76\%--71.50\% & 602\\
+6 天 & 1／1,000 & 0.02\%--0.56\% & 610\\
+14 天 & 0／1,000 & 0\%--0.38\% & 667\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+在 $p=0.1\%$ 且事故影响局限于本场或本港的情景下，50 年、95\% 按期保障的停飞边界位于 4 至 5 天之间。若同型运载器会跨场停飞，应按共同故障窗口重新评估进度。
+\paperfig{04_recovery_threshold}{十场政策的 50 年按期率。误差棒和下方数值给出 95\% Wilson 置信区间。横轴为四个等距情景。}{fig:recovery}
+
+\FloatBarrier
+\subsection{局部与共模停飞的补充压力测试}
+图~\ref{fig:paired-risk} 以同一组 1,000 条日度随机路径分别驱动两种情景。两组地面发射每班货损概率均取 0.1\%，事故后关闭 14 天。局部情景只关闭发生事故的地面场，共模情景同时关闭十处地面场，两组均保持电梯提升和锚点转运可用。该压力测试以固定的停飞机制比较影响，所得分布与上文月度仿真分别报告。成本计入地面发射尝试、提升与锚点转运、十场启用费和实际使用场月。成本尾部标出最高的 50 条路径，其平均值即 $\mathrm{CVaR}_{95\%}$。
+
+该压力测试中，完工月份的 P50 从局部停飞的 622 月移至共模停飞的 748 月，P95 从 626 月移至 759 月。共模停飞拉长工期，使单位费用较低的电梯路径有更多时间承担运量，因此仅按上述运输成本口径计算的高成本尾均值从 100.29 降为 96.53 万亿美元。该口径没有计入延期造成的基地运营损失。
+\supportfig{B_grounding_distributions}{局部与共模停飞的完工月及运输成本分布。概率以各情景的 1,000 条路径为分母。}{fig:paired-risk}
+
+\FloatBarrier
+\section{问题三：十万人基地的首年供水}\label{sec:q3}
+\subsection{净耗、启动装填和储备}
+设 $w_c$ 为用途 $c$ 的人均日用水（kg），$\eta_c$ 为该用途有效回用率，第 $k$ 月有 $d_k$ 个运营日。人口为 $N=100{,}000$，按入住日起连续 12 个自然月计
+\begin{equation}
+ D_k=\frac{N d_k}{1{,}000}\sum_c w_c(1-\eta_c)+D_k^{\rm ind},
+\end{equation}
+其中 $D_k^{\rm ind}$ 为未包含在聚合口径中的工业净耗（吨）。NASA 生命保障基准及空间站水回收试验用于设定用水和回用情景\cite{q3,nasawater,nasarecycle}。人均总用水取 20 kg/日、有效回用 95\%、原位供水取零。365 天的循环用水为 730,000 吨，需补 36,500 吨净耗。加上 2,000 吨启动装填及年末 6,000 吨储备，需交付 44,500 吨净水。计及 1.10 的包装毛重系数后，共占用 48,950 吨运输能力。
+
+\subsection{水库存与共享运力}
+设入住前净水到货为 $A$，启动装填为 $W_f$，运营水罐容量为 $S_{\max}$，正常月初来水和可用原位产水分别为 $Q_k^{\rm w},U_k$。在月初到货、月内连续消耗的情景下，
+\begin{equation}
+  S_0=A-W_f\in[6{,}000,S_{\max}],\qquad
+  S_k^+=S_{k-1}+Q_k^{\rm w}+U_k\le S_{\max},\qquad
+  S_k=S_k^+-D_k\ge6{,}000 .
+\end{equation}
+取 $S_{\max}=10{,}000$ 吨，使用第 \ref{sec:q1} 节班次和时滞判断建材与水货毛重能否共同在入住前到齐。对入住前水量及月初补给批次，在整班、场月和库容断点比较总追加费用。入住日以建材到齐、启动装填和最低水库存均达标为前提。
+
+\begin{table}[htbp]
+\centering\small
+\caption{正常月初补给的入住日期与增支}\label{tab:water-cost}
+\begin{tabularx}{\textwidth}{@{}Ylllr@{}}
+\toprule
+建设路线 & 入住日 & 入住前新增班次 & 入住后新增班次 & 追加费（亿美元）\\
+\midrule
+最快纯电梯 & 2236-06-01 & 锚点 71 & 锚点 321 & 235.17\\
+最快纯地面 & 2112-10-01 & 地面 71 & 地面 321 & 588.12\\
+最快混合 & 2097-01-01 & 地面 71 & 锚点 321 & 299.15\\
+50 年混合 & 2100-01-01 & 地面 71 & 锚点 321 & 299.11\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+基准采用整班排程，入住前到货约 8,022.73 吨净水，装填后可调用 6,022.73 吨。余下 36,477.27 吨在入住后的 12 个月逐月补给。50 年混合方案仍使用六处地面场，入住前新增 71 班与两个场月，折算 106.508 亿美元。入住后 321 班锚点转运及 40,125 吨提升共 192.600 亿美元，合计 299.108 亿美元。\footnote{第三问交付记录列 299.078 亿美元。表 \ref{tab:water-cost} 按该记录给出的新增班次和场月，以及第一问单价直接复算，即 $71\times1.50+2\times0.05/12+192.600=299.1083$ 亿美元。}
+补水表中各路线均可维持原定入住日。
+
+\begin{table}[htbp]
+\centering\small
+\caption{50 年混合方案首年运营水库存，净水单位为吨}\label{tab:water-stock}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+月份 & 天数 & 锚点班次 & 月初到货 & 入库后峰值 & 月末库存\\
+\midrule
+1 & 31 & 28 & 3,181.82 & 9,204.55 & 6,104.55\\
+2 & 28 & 24 & 2,727.27 & 8,831.82 & 6,031.82\\
+3 & 31 & 27 & 3,068.18 & 9,100.00 & 6,000.00\\
+4 & 30 & 27 & 3,068.18 & 9,068.18 & 6,068.18\\
+5 & 31 & 27 & 3,068.18 & 9,136.36 & 6,036.36\\
+6 & 30 & 27 & 3,068.18 & 9,104.55 & 6,104.55\\
+7 & 31 & 27 & 3,068.18 & 9,172.73 & 6,072.73\\
+8 & 31 & 27 & 3,068.18 & 9,140.91 & 6,040.91\\
+9 & 30 & 27 & 3,068.18 & 9,109.09 & 6,109.09\\
+10 & 31 & 27 & 3,068.18 & 9,177.27 & 6,077.27\\
+11 & 30 & 26 & 2,954.55 & 9,031.82 & 6,031.82\\
+12 & 31 & 27 & 3,068.18 & 9,100.00 & 6,000.00\\
+\midrule
+全年合计或极值 & 365 & 321 & 36,477.27 & 9,204.55 & 6,000.00\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paperfig{05_normal_water_stock}{50 年混合方案正常补给时的首年运营水库存。}{fig:normal-water}
+\subsection{中断压力测试与入住水量}
+日净耗为 $d=100$ 吨时，若入住后 $L$ 天无可靠到货，避免实际缺水需 $S_0\ge Ld$，若还要保持 60 天安全储备则需 $S_0\ge6{,}000+Ld$。仅有 6,000 吨库存时，87 和 90 天中断将分别短缺 2,700 和 3,000 吨。若扩充入住库存至 10,000 吨，90 天无到货仍可供水，但库存最低只剩 1,000 吨。将运营水库存增至 15,000 吨，90 天后尚余 6,000 吨，因此应在入住前共交付 17,000 吨净水，其中 2,000 吨用于装填。若应急直飞可于识别中断后一模型月到达，87 和 90 天中断可分别用 24 和 27 班填补实际短缺，安全库存仍会被动用。
+
+50 年混合的 90 天保障方案追加运输费约 370.19 亿美元，入住日维持在 2100 年 1 月 1 日。一次备齐全年用水则需 42,500 吨运营库容，另计 2,000 吨装填，追加费约 588.02 亿美元。纯电梯在最早建材到齐月仅余 16,125 吨到货毛重能力，若在入住前达到 90 天保障或备齐全年用水，需额外一月。保持 20 kg/人日的总用水，回用率从 95\% 变为 90\% 或 98\% 时，首年累计运输净水分别变为 87,000 或 19,000 吨。若回用系统完全失效 30 天，基准之外还需 57,000 吨净水，水处理故障应单独设置保障条件。
+\paperfig{06_interrupted_water_stock}{90 天补给中断下，三档入住库存与安全线的关系。}{fig:water-interruption}
+
+\FloatBarrier
+\section{问题四：地球环境清单与排放预算}\label{sec:q4}
+\subsection{清单边界及排放指标}
+以自 2050 年起向月面交付一亿公吨建材为统一功能单位。提升购电计在提升月，火箭排放计在实际尝试发射月。清单覆盖地面发射及煤油上游、提升购电和所设顶点锚液氢生产及液化。既有设施的建造排放、液氧制造、地面物流和回收活动留待获取实际配置后补列。地面煤油／液氧火箭以历史 Falcon Heavy 清单作情景代理，每班计 1,416.404 吨 \coeq{}，并计入 15 至 50 km 高度带的 13.15 吨黑碳\cite{q4,faa,brown}。电梯直接大气排放取零，中档每提升一吨用电 150,000 kWh，恒定基准电力强度取 350 g \coeq/kWh。锚点火箭在地球大气层外转运，所设每班地球端液氢活动排放为 75.125 吨 \coeq{}。若液氢也由同一电梯运送且未预留舱位，50 年方案约需另提升 107 万吨，并计入为此增加的购电。
+
+记 $\rho_y$ 为第 $y$ 年的供电排放强度（吨 \coeq/kWh），$e_E$ 为每吨提升耗电，$g_R,g_A$ 为每班温室气体排放因子。对提升量及实际尝试班次逐月计算
+\begin{align}
+ G_t&=\rho_{y(t)}e_E\sum_h x_{h,t}+g_R\sum_j n_{j,t}+g_A\sum_h m_{h,t},\\
+ B_t^{\rm BC}&=13.15\sum_j n_{j,t}, \qquad
+ L_t^{\rm Cl}=\sum_j \ell^R_j n_{j,t}+\sum_h\ell^A_hm_{h,t}.
+\end{align}
+三项分别以吨 \coeq{}、吨黑碳及吨氯元素质量计。含氯物种在本清单的推进剂配置下取零。温室气体累计量、黑碳年度峰值及累计量分别比较。采用不同推进剂时可给含氯量设置独立年度约束。
+
+\begin{table}[htbp]
+\centering\small
+\caption{基准供电下各运输计划的地球端排放}\label{tab:emissions}
+\begin{tabularx}{\textwidth}{@{}Yrrrr@{}}
+\toprule
+排班 & 累计 \coeq{}（十亿吨） & 累计黑碳（百万吨） & 年峰黑碳（千吨） & 年峰 \coeq{}（百万吨）\\
+\midrule
+最快纯电梯 & 5.310 & 0 & 0 & 28.515\\
+最快纯地面 & 1.133 & 10.520 & 167.991 & 18.095\\
+最快混合 & 2.184 & 7.874 & 167.991 & 46.610\\
+50 年混合 & 2.251 & 7.705 & 154.565 & 45.164\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+与纯地面路线相比，50 年混合方案将累计黑碳降低约 26.76\%，基准购电下的累计温室气体约为纯地面的两倍。黑碳对平流层加热、环流与臭氧化学的作用随排放高度、纬度及季节变化，臭氧影响需要单独的化学气候模型\cite{maloney,chlorine}。局地噪声、音爆及生态影响可按站址和季节设可用窗口。50 年混合基准中，佛罗里达承担约一半地面发射，对该场进行局地评估尤为重要。
+
+满载条件下，两条路线单位到货的温室气体排放相同时，所需电力碳强度为
+\begin{equation}
+ \rho_*=\frac{g_R/P_R-g_A/P_A}{e_E}
+  \approx 71.53\ \mathrm{g\,CO_2e/kWh}.
+\end{equation}
+若低于此值，满载电梯路线可同时减少单位温室气体排放与高空黑碳。50 年混合排班约需 4,014 TWh 提升电力，判断全工期排放时须按各年实际用电加权。
+\paperfig{07_electricity_crossover}{满载运输路线单位到货的温室气体排放交点。}{fig:carbon-crossover}
+
+\subsection{加入环境预算后的工期}
+保留式 \eqref{eq:transport} 的月面交付、库存、窗口与载荷约束，并在最低成本求解中加入
+\begin{equation}
+ \sum_{t\le H}G_t\le\overline G,\qquad
+ \sum_{t\in y} B_t^{\rm BC}\le\overline B_y,\qquad
+ \sum_{t\in y} L_t^{\rm Cl}\le\overline L_y .
+\end{equation}
+单一地面型号下，年度黑碳预算等价于地面发射上限 $\lfloor\overline B_y/13.15\rfloor$。恒定 350 g \coeq/kWh 时，更多地面班次降低累计温室气体，因而可将 $\overline G$ 转为地面班次下界。对每个场址子集，将各年场月容量按降序排列并用当年黑碳约束截断，取能覆盖总班次的最少场月，再结合启用费以及锚点整班断点择优。若运输型号或供电因子随年变化，可保留逐班和逐月系数直接求解。
+
+\begin{table}[htbp]
+\centering\small
+\caption{环境预算下的最早工期及对应最低费用}\label{tab:budget}
+\begin{tabularx}{\textwidth}{@{}Yrrrr@{}}
+\toprule
+情景 & 工期（月） & 费用（万亿美元） & 累计 \coeq{}（十亿吨） & 黑碳年峰（千吨）\\
+\midrule
+350 g/kWh，仅累计 \coeq{} 75\% & 653 & 110.437 & 1.688 & 167.991\\
+350 g/kWh，仅年峰黑碳 75\% & 734 & 96.416 & 2.501 & 115.917\\
+350 g/kWh，两项 75\% & 943 & 110.435 & 1.688 & 115.917\\
+50 g/kWh，两项 75\% & 734 & 96.416 & 1.027 & 115.917\\
+\bottomrule
+\end{tabularx}
+\par\smallskip 预算比例均以 350 g/kWh 时原 50 年混合模型的实际排放为基准。
+\end{table}
+
+在恒定基准供电下，若固定 50 年期限，将地面发射从 585,918 增至 637,681 班，可使累计温室气体由 2.251 降至 1.981 十亿吨，同时黑碳由 7.705 增至 8.386 百万吨，运输费用由 100.735 增至 105.396 万亿美元。若固定排班并落实 50 g \coeq/kWh 的电力，原排班累计温室气体可降至 1.047 十亿吨，黑碳规模仍由地面班次决定。
+
+75\% 年度黑碳预算相当于按基准因子至多地面发射 8,815 班/年。若仍要求在 50 年交付，将 585,918 班分摊至各年和十处地面场，最低仍需 11,719 班的年峰。按该排班反推，满足双预算须将用电强度压至约 209.8 g \coeq/kWh 以下，同时将单班高空黑碳压至约 9.89 吨以下。若另设累计预算 7.890 百万吨黑碳，地面发射累计不得超过 600,000 班。在三港合计 17.9 万吨/年口径下，两路加总的 50 年最大交付仍缺约 1,607.98 万吨。
+\paperfig{08_environmental_budget}{四种 75\% 排放预算情景的最早完工时间和 600 月交付目标。}{fig:emissions-timing}
+
+\subsection{同等供水及失败补发的增量}
+按第 \ref{sec:q3} 节正常首年补水，为每一建设路线追加同样的 44,500 吨净水。纯电梯追加约 259.9 万吨 \coeq，纯地面追加约 55.5 万吨 \coeq{} 和 5,154.8 吨黑碳，50 年混合追加约 223.1 万吨 \coeq{} 和 933.65 吨黑碳。在第 \ref{sec:q2} 节的固定混合、0.1\% 货损及 14 天复飞情景中，若对失败尝试应用同样的排放因子，补发与补提升增加约 224.9 万吨 \coeq{} 及 7,711.87 吨黑碳。取得实际失败高度和耗用推进剂后，可据此更新清单。
+
+\clearpage
+\section{50 年目标的联合可行域}\label{sec:phase}
+固定 50 年混合方案中 26,760,250 吨的电梯到货和 214,083 班锚点转运，地面至少须完成 585,918 次发射。图~\ref{fig:phase} 同时检验累计温室气体预算和逐年黑碳预算，各取原 50 年方案对应基准的 75\%。无爬坡直接使用十场每年 12,775 班情景，4 年爬坡先以每年 2,360 班运行四个完整年份，再提升至 12,775 班。地面航段保留一月时滞，截止后到货不计入。对于年度上限 $\bar B$ 和单班黑碳 $b_R>0$，逐年可用发射量取该年可到货窗口数与 $\lfloor\bar B/b_R\rfloor$ 中的较小值。
+
+两种情景的供电碳强度上限均约为 209.8 g \coeq/kWh。爬坡使单班黑碳上限从约 9.89 吨收紧至 9.24 吨。基准点（350，13.15）在两种情景下均超出可行域，清洁点（200，9.8）仅在无爬坡时可行。图~\ref{fig:phase} 的边界只适用于给定电梯运输量、无额外停飞和无货损的建材运输情景。含故障的项目承诺仍须对同一排班逐路径复核。
+\supportfig{C_joint_feasibility}{0 年与 4 年运力爬坡下，满足 50 年交付与双排放预算的碳强度组合。}{fig:phase}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{问题五：致月球基地管理局的建议信}
+\section*{致月球基地管理局的建议信}
+\noindent 月球基地管理局：
+
+建议采用三座银河港与地面直飞并行的方式建设基地。先以六处地面发射场编制正常排程，并为其余四场保留可调用窗口。按目前情景，若每座港年提升 17.9 万吨，锚点转运匹配，地面火箭每班可交付 125 吨，则约 50 年可交付一亿吨：电梯承担约 2,676 万吨，地面火箭承担约 7,324 万吨，基准建设运输费约为 100.735 万亿 2024 年美元。如 17.9 万吨是三港合计，最快混合亦需要约 56 年 5 个月，请在批准工期前书面核实这一能力口径。
+
+建议在承诺 50 年前验证两项约束。第一项是发射恢复能力。在每班货损率为 0.1\% 的测试中，十场可用且每次事故影响本场或本港 4 天时，1,000 条评估路径均按期完成。若恢复需 14 天，独立样本中 96.9\% 在第 668 月前完成，可将 55 年 8 个月用作该可靠性情景的规划工期。第二项是排放。若采用基准排班累计温室气体与年度黑碳的 75\% 作为上限，保留 50 年需同时落实约 210 g \coeq/kWh 以下的电力和约 9.89 吨以下的单班高空黑碳，并重新分配发射窗口。若单班黑碳系数维持基准而供电可降至 50 g \coeq/kWh，模型给出约 61 年 2 个月的环境约束工期。上述工期基于各自的情景，最终承诺前应按同一窗口同时校验故障与排放。
+
+建议以月面验收结果批准入住。对每日净耗 100 吨的基准，入住前须到齐建材并验收 17,000 吨净水，其中 2,000 吨用于循环系统装填，15,000 吨留在可调用运营水罐。如此可在主路线连续 90 天无到货时仍保有 6,000 吨安全储备。若按正常 50 年建材排班，采用这一备水方案的追加运输费约为 370.19 亿美元，入住日可维持在 2100 年 1 月 1 日。首年还需保障补水排程，并用实测回用率和供水连续性复核入住条件。
+
+请优先核实银河港与顶点锚的实际吞吐、货损及复飞记录、可采购的低碳电力和运载器实测排放。以这些数据更新采购合同、完工承诺和入住审批条件。
+
+\vspace{1em}
+\begin{flushright}
+月球基地运输建模组
+\end{flushright}
+
+\clearpage
+\addcontentsline{toc}{section}{参考文献}
+\begin{thebibliography}{99}
+\small
+\bibitem{comap} COMAP. \href{https://www.contest.comap.com/undergraduate/contests/mcm/contests/2026/problems/2026_MCM_Problem_B.pdf}{2026 MCM Problem B: Creating a Moon Colony Using a Space Elevator System}. 2026.
+\bibitem{q1} 项目第一问交付。\href{https://github.com/wuyl66187-dot/-/blob/cca2174cd41575744af7bdf67acc5f0a2a50f65d/q1-solution.md}{月球基地建材运输的成本与工期}。另见\href{https://github.com/wuyl66187-dot/-/blob/c713e0c242acbdbd344ec62e5473500ac4e7f8b7/q1_transport_inputs.csv}{运输参数表}。
+\bibitem{q2} 项目第二问交付。\href{https://github.com/wuyl66187-dot/-/blob/90f49db4d5668ded67a5407f0ed02de733588e43/q2-solution.md}{运输故障造成的延误、成本与备用运力}。另见\href{https://github.com/wuyl66187-dot/-/blob/2674b3155a82299a78e922525417a658cdd8534c/q2_reliability_inputs.csv}{故障输入表}。
+\bibitem{isro} Indian Space Research Organisation. \href{https://www.isro.gov.in/ISRO_EN/ISSAR_2024.html}{Indian Space Situational Assessment Report for 2024}.
+\bibitem{cvar} Rockafellar, R. T., Uryasev, S. \href{https://doi.org/10.21314/JOR.2000.038}{Optimization of Conditional Value-at-Risk}. \emph{Journal of Risk}, 2000.
+\bibitem{q3} 项目第三问交付。\href{https://github.com/wuyl66187-dot/-/blob/f18c9df22f377240a7868b958d161b68cd81e902/q3-solution.md}{十万人月球基地首年供水}。
+\bibitem{nasawater} NASA. \href{https://ntrs.nasa.gov/api/citations/20210024855/downloads/BVAD_2.15.22-final.pdf}{Life Support Baseline Values and Assumptions Document}, 表 4-20.
+\bibitem{nasarecycle} \href{https://www.nasa.gov/missions/station/iss-research/nasa-achieves-water-recovery-milestone-on-international-space-station/}{NASA Achieves Water Recovery Milestone on International Space Station}. NASA.
+\bibitem{q4} 项目第四问交付。\href{https://github.com/wuyl66187-dot/-/blob/codex/q4-environment/q4-solution.md}{地球环境清单与排放约束下的运输方案}。另见\href{https://github.com/wuyl66187-dot/-/blob/7a61dbd245c9ad8a2ea4d388d27e873a6627e1c4/q4_environment_inputs.csv}{环境输入表}。
+\bibitem{faa} Federal Aviation Administration. \href{https://www.faa.gov/sites/faa.gov/files/space/environmental/nepa_docs/SpaceX_Falcon_Program_Final_EA_and_FONSI.pdf\#page=91}{SpaceX Falcon Program Final Environmental Assessment}, 表 4-4.
+\bibitem{brown} Brown 等。\href{https://doi.org/10.1029/2024EA003668}{发射与再入排放清单研究}。 \emph{Earth and Space Science}.
+\bibitem{maloney} Maloney 等。\href{https://doi.org/10.1029/2021JD036373}{火箭黑碳对平流层动力学及臭氧的影响}。 \emph{Journal of Geophysical Research: Atmospheres}.
+\bibitem{chlorine} \href{https://acp.copernicus.org/articles/26/3621/2026/}{火箭含氯排放与臭氧研究}。 \emph{Atmospheric Chemistry and Physics}, 2026.
+\end{thebibliography}
+
+\clearpage
+\section*{AI 使用记录}
+本稿使用 OpenAI Codex 整理用户提供的项目交付记录，将四问的模型、参数与结果写为 LaTeX 正文，并综合起草建议信。整理时对照 GitHub 上的交付版本，按来源给出的班次和单价复核第三问一项费用，并编译检查公式、表格及分页。原四问的求解和仿真结果沿用项目交付记录。配图修订使用 Codex 编写 Python 脚本并运行图 B 的补充压力测试、计算图 C 的联合可行域，具体假设、参数和样本随脚本公开。
+\end{document}
