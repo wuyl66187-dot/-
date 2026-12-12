@@ -1,0 +1,725 @@
+% !TeX program = xelatex
+\documentclass[12pt,letterpaper]{article}
+\usepackage[letterpaper,margin=1in,headheight=16pt,headsep=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,graphicx,caption,fancyhdr,longtable}
+\usepackage[hidelinks]{hyperref}
+
+% TODO: Replace XXXXXXX with the assigned team control number before submission.
+% This single macro controls the summary sheet and every page header.
+\newcommand{\TeamControlNumber}{XXXXXXX}
+\newcommand{\ProblemChosen}{B}
+\newcommand{\PaperTitle}{Supplying a Moon Colony\\How Much Can the Elevator Really Deliver?}
+\hypersetup{pdftitle={Supplying a Moon Colony},pdfauthor={}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Team \# \TeamControlNumber}
+\fancyhead[R]{Page \thepage\ of \pageref*{last-page}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.25em}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\renewcommand{\arraystretch}{1.15}
+\renewcommand{\contentsname}{Table of Contents}
+\renewcommand{\refname}{References}
+\setcounter{tocdepth}{2}
+\captionsetup{font=normalsize,labelfont=bf,format=hang}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\coeq}{\ensuremath{\mathrm{CO_2e}}}
+\newcommand{\Figure}[3]{%
+  \begin{figure}[!htb]
+    \centering
+    \includegraphics[width=\linewidth]{figures-26B/#1.pdf}
+    \caption{#2}\label{#3}
+  \end{figure}}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{-10pt}{4pt}{\normalfont\Large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-8pt}{3pt}{\normalfont\large\bfseries}}
+\makeatother
+\begin{document}
+\setlength{\textfloatsep}{9pt}
+\setlength{\intextsep}{9pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+
+\pdfbookmark[0]{Summary Sheet}{summary}
+\begin{tabularx}{\linewidth}{@{}>{\centering\arraybackslash}X
+  >{\centering\arraybackslash}X >{\centering\arraybackslash}X@{}}
+Problem Chosen & \textbf{2026} & Team Control Number\\
+  \vphantom{\Large A}\Large\textbf{\ProblemChosen} &
+  \textbf{MCM/ICM} & \Large\textbf{\TeamControlNumber}\\
+& \textbf{Summary Sheet} & \\
+\end{tabularx}
+
+\begin{center}
+  {\LARGE\bfseries \PaperTitle\par}
+  \medskip
+  {\large\bfseries Summary}
+\end{center}
+
+\textbf{A 50-year delivery promise fails a mass balance.} Starting in 2050, three harbors and ten launch sites must land 100 million tonnes of construction material for a colony of 100,000. If the elevator rating covers cargo alone, perfect service takes 2,237 months by elevator, 753 by direct rocket and 564 by both. Allowing 600 months lowers the nominal hybrid cost to \$100.735 trillion. But charging the transfer stage to gross lift cuts even the optimistic 50-year capacity to 94.64 million tonnes, before failures or water.
+
+\textbf{What changes the deadline?} We allocate lift to cargo, dry hardware, hydrogen and oxygen. A descent-only calculation gives 99.02 tonnes of overhead per 125 tonnes landed. A larger maneuver allowance and a 5\% propellant reserve raise overhead to 141.82 tonnes. We then grow launch windows from a historical scale, simulate local and shared outages, and debit every attempt against receiving capacity and emissions budgets.
+
+\textbf{Plan for 80 years, with explicit conditions.} In 1,000 trials the descent-only case met a 77-year deadline every time. At the same deadline the larger stage left a mean deficit of 3.67 million tonnes. With 80 years, 10\% annual growth up to a fixed launch ceiling and electricity at 100 g \coeq/kWh, all 1,000 trials passed. Mean variable transport cost was \$107.83 trillion. At 8\% growth the mean gap reached 6.22 million tonnes. The launch rates are procurement targets.
+
+\textbf{Separate stock from water quality.} Schedule water arrivals in the final year after construction freight clears. At 95\% recovery and an assumed 1\% annual loss of usable water, 398 successful loads provide 45,197 tonnes before storage losses, including system fill and a 60-day closing reserve. Release water for use only after quality testing.
+
+\textbf{Check the failure model.} Replaying 12,000 archived-model paths reproduced the paired tether results. A separate event model placed median delivery under 14-day local groundings within one month of the fixed hybrid replay. It did not reproduce the earlier five-day contingency threshold. We therefore condition handover on measured throughput, stage mass and water qualification.
+
+\textbf{Keywords}\quad Space elevator, integer scheduling, outage recovery, water inventory, black carbon
+\clearpage
+\pdfbookmark[0]{Table of Contents}{toc}
+{\setlength{\parskip}{0pt}\linespread{0.94}\selectfont\tableofcontents}
+\clearpage
+
+\phantomsection
+\addcontentsline{toc}{section}{Notations}
+\section*{Notations}
+Table~\ref{tab:notation} lists the main symbols; units are given in parentheses.
+
+\footnotesize
+\renewcommand{\arraystretch}{1.0}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.78\linewidth}@{}}
+\caption{Notations used in this paper.}\label{tab:notation}\\
+\toprule
+Symbol & Meaning (unit)\\
+\midrule
+\endfirsthead
+\multicolumn{2}{@{}l}{\footnotesize\itshape Table~\ref{tab:notation} (continued)}\\
+\toprule
+Symbol & Meaning (unit)\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+\addlinespace
+\multicolumn{2}{@{}l}{\textit{Indices and transport}}\\
+\addlinespace
+$h$, $j$ & Harbor and ground-site indices.\\
+$t$, $y$ & Month (month 1 = January 2050) and year.\\
+$x_{h,t}$ & Cargo lifted at harbor $h$ in month $t$ (t).\\
+$a_{h,t}$ & Cargo transferred by apex rocket from harbor $h$ (t).\\
+$b_{j,t}$ & Cargo launched from ground site $j$ (t).\\
+$m_{h,t}$, $n_{j,t}$ & Apex and ground flight counts in month $t$.\\
+$I_{h,t}$, $Q_t$ & Apex-anchor inventory; cargo received on the Moon (t).\\
+$y_j$, $u_{j,t}$ & Site activation and site-use binaries.\\
+$K_h^{A}$, $K_j^{R}$ & Annual apex and ground slot limits (slots/year).\\
+$k(K,t)$, $k_{j,t}^{\mathrm{open}}$ & Monthly slot allocation under annual limit $K$; eligible ground windows at site $j$ in month $t$ after expansion and closures (slots).\\
+$B_{h,t}$, $U_s$, $V_s$ & Maximum cumulative apex dispatch by month $t$ (t); cumulative lift through month $s$ (t); eligible apex slots after $s$ (slots).\\
+$L_h$, $P_A$, $P_R$ & Annual lift capacity; apex and ground payloads (t, t/flight).\\
+$d_E$, $d_A$, $d_R$ & Travel delays of the lift, apex, and ground legs (months).\\
+$H$, $M$ & Deadline (months) and mass to land ($10^{8}$ t).\\
+$C(H)$, $S_j$, $F_j$ & Minimum cost; activation and annual access charges (\$).\\
+$c_E$, $c_A$, $c_R$ & Lift charge per tonne and flight charges (\$).\\
+\addlinespace
+\multicolumn{2}{@{}l}{\textit{Reliability}}\\
+\addlinespace
+$X_t$, $Q_t^{\mathrm{cum}}$ & Cumulative Earth dispatch and lunar arrival (t).\\
+$I_t^{\mathrm{tot}}$, $W_t$, $D_t^{\mathrm{loss}}$ & Apex-anchor inventory, in-transit cargo, and cumulative loss (t).\\
+$\mathrm{CVaR}_{95\%}$ & Mean cost of the worst 5\% of simulated paths (\$).\\
+$d_{\mathrm{fleet}}$ & Fleet-wide grounding after a failed ground attempt (days).\\
+\addlinespace
+\multicolumn{2}{@{}l}{\textit{Water supply}}\\
+\addlinespace
+$N$, $w_c$, $\eta_c$ & Population; daily gross use per resident; recovery fraction.\\
+$d_k$, $D_k$, $D_k^{\mathrm{ind}}$ & Operating days; net and industrial demand in month $k$ (t).\\
+$A$, $W_f$ & Pre-occupancy water and initial system fill (t).\\
+$Q_k^{\mathrm{w}}$, $U_k$ & Monthly deliveries and usable local production (t).\\
+$S_k$, $S_k^{+}$, $S_{\max}$ & End-of-month, post-delivery, and tank-capacity stocks (t).\\
+$R$, $d$, $L$ & Reserve (t); daily net use (t/day); interruption length (days).\\
+$s$, $S(s^{-})$ & Delivery day and stock just before it (t).\\
+$T_B$, $T_C$, $T_W$, $T_{\mathrm{occ}}$ & Cargo, commissioning, and water-certification dates; occupancy date.\\
+\addlinespace
+\multicolumn{2}{@{}l}{\textit{Emissions and environmental constraints}}\\
+\addlinespace
+$\rho_{y(t)}$, $e_E$, $\rho_*$ & Grid emission intensity and equal-emission intensity (t \coeq/kWh); lift electricity (kWh/t).\\
+$g_R$, $g_A$, $b_R$ & Greenhouse gas per ground and apex flight (t \coeq); black carbon per ground attempt (t/flight).\\
+$G_t$, $B_t^{\mathrm{BC}}$, $L_t^{\mathrm{Cl}}$ & Monthly greenhouse gas, black carbon, and chlorine (t).\\
+$\ell_j^{R}$, $\ell_h^{A}$ & Chlorine factors per ground and apex flight (t/flight).\\
+$\overline{G}$, $\overline{B}_y$, $\overline{L}_y$, $\mathcal{N}$ & Cumulative greenhouse gas and annual black carbon/chlorine caps (t); ground-flight bound (flights).\\
+\end{longtable}
+\renewcommand{\arraystretch}{1.15}
+\normalsize
+
+\clearpage
+
+\section{Introduction and Modeling Assumptions}
+\label{sec:intro}
+\subsection{Problem Restatement}
+From 2050, the Moon Colony Management Agency must deliver 100 million metric tonnes of construction materials to build a colony for 100,000 residents. Three Galactic Harbours can lift cargo to apex anchors for transfer by rocket, while conventional rockets can carry cargo directly from selected Earth sites \cite{comap}. The five tasks guide the analysis.
+\begin{enumerate}
+  \item Compare the cost and delivery timeline of elevator-only, direct-rocket-only, and hybrid transport, including ground-site selection.
+  \item Test how tether outages, equipment failures, and unsuccessful launches change delivery performance and backup needs.
+  \item Estimate water demand for the first year at full occupancy and schedule deliveries and reserves, including their added cost and timing.
+  \item Compare Earth-side environmental impacts and adjust the transport schedule to respect greenhouse gas and black carbon limits.
+  \item Recommend a course of action to the Agency in a one-page letter.
+\end{enumerate}
+
+\subsection{Assumptions and Justifications}
+\begin{enumerate}
+  \renewcommand{\labelenumi}{\textbf{A\arabic{enumi}.}}
+  \item \textbf{Operating start and cost basis.} January 2050 is month 1. Existing facilities are available, while launch cadence and payload are scenario inputs. We count lift, flights, site activation, and site use in constant 2024 USD. This compares transport resource costs in a common price basis. We omit financial discounting and prior system construction costs because the study starts at operation and imposes no financing assumptions.
+  \item \textbf{Two interpretations of lift capacity.} Our baseline assigns 179,000 tonnes per year to each harbor. A sensitivity case shares that capacity among all three. The wording can support different capacity interpretations, and the choice materially changes what can arrive by the deadline.
+  \item \textbf{Zero opening inventory.} Apex stores and pre-start shipments are empty. Each route begins the comparison without prepositioned cargo. The nominal schedule assumes adequate apex storage, with finite storage examined in the closure stress test.
+  \item \textbf{Monthly logistics and a 365-day operating year.} Monthly slots represent long-horizon transport. Daily launch availability and water use follow a fixed calendar with no leap days. This keeps interruption lengths and reserve calculations comparable across scenarios.
+  \item \textbf{In-month apex loading.} Each transport leg takes one month in the baseline. Cargo received at an apex may catch a transfer in its arrival month. This ordering represents handling within the monthly time step. The model assigns no separate loading lag, so a missed dispatch cutoff would reduce nominal throughput.
+  \item \textbf{Comparable nominal and stress cases.} The initial comparison assumes successful flights and normal equipment. Subsequent cases change capacity, failure, or emission inputs while preserving the common cargo balance. This isolates the effect of the assumption under test.
+\end{enumerate}
+
+\subsection{Model Architecture}
+Figure~\ref{fig:architecture} shows how both transport routes enter the same monthly mass ledger. Lunar arrivals determine construction progress and available water. Attempted flights also enter the cost and emissions accounts, so a failed flight can consume capacity and emission allowance without advancing either delivery target.
+
+% Figure 1 insertion point. The schematic is typeset here so it compiles with no additional asset.
+\begin{figure}[!htb]
+\centering
+\setlength{\fboxsep}{7pt}
+\begin{tabular}{@{}c@{\hspace{0.03\linewidth}}c@{}}
+  \fbox{\parbox[t]{0.40\linewidth}{\centering\textbf{Elevator route}\\
+    Earth port $\rightarrow$ lift $\rightarrow$ apex stock\\
+    Apex rocket $\rightarrow$ Moon}} &
+  \fbox{\parbox[t]{0.40\linewidth}{\centering\textbf{Direct route}\\
+    Selected ground site $\rightarrow$ launch\\
+    Ground rocket $\rightarrow$ Moon}}\\[3pt]
+  \multicolumn{2}{c}{$\searrow\qquad\qquad\swarrow$}\\[2pt]
+  \multicolumn{2}{c}{\fbox{\parbox{0.87\linewidth}{\centering
+    \textbf{Shared monthly mass ledger}\\
+    Dispatched, at the apex, in transit, lost, and landed}}}\\[3pt]
+  \multicolumn{2}{c}{$\downarrow$}\\[2pt]
+  \multicolumn{2}{c}{\fbox{\parbox{0.87\linewidth}{\centering
+    \textbf{Decision outputs}\\
+    Delivery cost and time \enspace$\vert$\enspace Recovery and reserves\\
+    First-year water service \enspace$\vert$\enspace Earth-side emissions}}}
+\end{tabular}
+\caption{Model architecture. Both routes use one mass balance. Their activity and arrival records support the operational, water, and environmental decisions.}
+\label{fig:architecture}
+\end{figure}
+
+\section{Construction Transport}
+\label{sec:q1}
+\subsection{Monthly Capacity and Material Balance}
+\begin{table}[!htbp]
+\centering
+\caption{Baseline transport inputs and sensitivity cases.}\label{tab:inputs}
+\begin{tabularx}{\linewidth}{@{}p{0.24\linewidth}YY@{}}
+\toprule
+Input & Baseline & Sensitivity case\\
+\midrule
+Elevator lift & 179,000 t/year per harbor & 179,000 t/year across three harbors\\
+Apex launch slots & 1,432/year per harbor & 478/year per harbor under shared lift, or reduced and expanded slots\\
+Ground launch slots & 12,775/year in total & 236 or 2,360/year\\
+Lunar payload & 125 t per flight & 100 or 150 t per ground flight\\
+Travel time & One month on each leg & Zero lag or two months for direct flight\\
+Variable cost & \$60,000/t for lift, \$52.5M per apex flight, \$150M per ground flight & Low and high cost scenarios\\
+Ground site charges & \$200M to activate, \$5M/year prorated by month used & Charges varied by scenario\\
+\bottomrule
+\end{tabularx}
+\end{table}
+The baseline combines ground capacities at ten candidate sites. We weight each site by its peak annual number of orbital launch attempts in 2023--2025, with a minimum weight of one. Largest-remainder allocation assigns the 12,775 integer slots to sites. Historical counts provide relative weights for this expansion scenario. The site weights come from project tabulations of the launch catalog \cite{gcat}. In the order Alaska, California, China, Florida, French Guiana, India, Kazakhstan, New Zealand, Texas and Virginia they are $(1,65,13,109,7,7,9,17,5,3)$. The 35 daily windows imply 49 times the 261 worldwide launch attempts reported for 2024 \cite{isro}. We treat cadence, prices, lift energy and fault rates as design assumptions. Sections 2--5 assume net lift with transfer supplies provided separately. Section~\ref{sec:joint} charges those supplies against gross lift.
+
+Harbors have index $h$, ground sites $j$, and calendar months $t$. The dispatched tonnages for lift, apex transfer, and ground flight are $x_{h,t}$, $a_{h,t}$, and $b_{j,t}$. The integer flight counts are $m_{h,t}$ and $n_{j,t}$. Let $I_{h,t}$ denote the inventory at the end of the month and $Q_t$ the tonnes received on the Moon in month $t$. Binary variables $y_j$ and $u_{j,t}$ mark activation and monthly use. An annual slot limit $K$ gives the periodic integer schedule
+\begin{equation}
+k(K,t)=\left\lfloor Kt/12\right\rfloor-\left\lfloor K(t-1)/12\right\rfloor .
+\end{equation}
+For a deadline $H$, annual lift $L_h$, payloads $P_A,P_R$, and travel delays $d_E,d_A,d_R$, the constraints are
+\begin{align}
+ 0\le x_{h,t}&\le L_h/12, \nonumber\\
+ I_{h,t}&=I_{h,t-1}+x_{h,t-d_E}-a_{h,t}\ge0, \nonumber\\
+ m_{h,t},n_{j,t}&\in\mathbb{Z}_{\ge0},\qquad y_j,u_{j,t}\in\{0,1\}, \nonumber\\
+ I_{h,0}&=I_{h,H}=0,\qquad x_{h,t-d_E}=0\ \text{for } t\le d_E, \nonumber\\
+ 0\le a_{h,t}&\le P_A m_{h,t}, & 0\le m_{h,t}&\le k(K_h^A,t), \nonumber\\
+ 0\le b_{j,t}&\le P_R n_{j,t}, & 0\le n_{j,t}&\le k(K_j^R,t)u_{j,t}, \nonumber\\
+ u_{j,t}&\le y_j, &
+ Q_t&=\sum_h a_{h,t-d_A}+\sum_j b_{j,t-d_R}, \nonumber\\
+ \sum_{t=1}^H Q_t&=M,\qquad M=10^8. \label{eq:transport}
+\end{align}
+The boundary conditions encode zero pre-start shipments and zero final anchor inventory. Dispatches arriving after the deadline are excluded. An apex rocket can load cargo received that month. Partial payloads are allowed and incur a full flight cost. Single-route cases disable the other route. In the hybrid case, each route supplies at least 125 tonnes. The minimum transport cost for a fixed deadline is
+\begin{equation}
+\min C(H)=\sum_j S_j y_j+
+\sum_{t=1}^{H}\left[
+\sum_h(c_E x_{h,t}+c_A m_{h,t})
++\sum_j(c_R n_{j,t}+F_j u_{j,t}/12)\right],
+\label{eq:cost}
+\end{equation}
+where $S_j$ and $F_j$ are site activation and annual access costs and $c_E,c_A,c_R$ are the unit charges in Table~\ref{tab:inputs}.
+
+\subsection{Feasibility and Cost Minimization}
+Let $(z)_+=\max(z,0)$. With $B_{h,0}=0$, the maximum cumulative apex dispatch in month $t$ is
+\begin{equation}
+B_{h,t}=\min\!\left\{(L_h/12)(t-d_E)_+,\,
+ B_{h,t-1}+P_A k(K_h^A,t)\right\}.
+\end{equation}
+The elevator route delivers up to $\sum_h B_{h,(H-d_A)_+}$ by month $H$. Site $j$ has at most $\lfloor K_j^R(H-d_R)_+/12\rfloor$ eligible flights. These upper bounds determine deadline feasibility. A binary search locates its earliest feasible month.
+
+For an elevator quota, scheduling $m$ flights in the latest available windows maximizes potential cargo per flight. At a single harbor, with cumulative lift $U_s$ through month $s$ and $V_s$ eligible slots after it, reachable tonnage is $\min_s[U_s+P_A\min(m,V_s)]$. This equals the smaller of the full-schedule throughput and $P_A m$. Each harbor therefore contributes full loads and at most one residual load. Selecting the largest loads first minimizes the flight count. For a given ground quota, enumerate the $2^{10}$ site subsets, sort their eligible site-months by capacity, and select the shortest prefix that covers the quota. The common monthly access charge makes this prefix the least expensive within each subset. Then add activation charges and select the least-cost subset.
+
+Starting at the smallest feasible ground quota, evaluate the nearby integer breakpoints for apex flights. Once the residual loads are passed, an additional direct flight costs more than the lift and apex flights it can replace, and the minimum ground access cost is nondecreasing. We reconstruct monthly schedules and verify site capacities, anchor mass balance, and delivery totals.
+
+\subsection{Results and Capacity Sensitivity}
+\begin{table}[!htbp]
+\centering
+\caption{Earliest construction delivery under each route and lift interpretation.}\label{tab:routes}
+\begin{tabularx}{\linewidth}{@{}YYrrr@{}}
+\toprule
+Lift basis & Route & Months & Last arrival & Cost (\$T)\\
+\midrule
+Per harbor & Elevator only & 2,237 & May 2236 & 48.000\\
+Either & Ground only & 753 & Sep. 2112 & 120.005\\
+Per harbor & Hybrid & 564 & Dec. 2096 & 101.897\\
+Three harbors combined & Elevator only & 6,706 & Oct. 2608 & 48.000\\
+Three harbors combined & Hybrid & 677 & May 2106 & 112.755\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Table~\ref{tab:routes} gives the minimum cost at each route's earliest completion month. One month earlier, the per-harbor elevator-only, ground-only, and hybrid plans can land at most 99,971,500, 99,937,250, and 99,890,875 tonnes, respectively. The fastest hybrid saves 189 months and \$18.108 trillion relative to the earliest ground-only plan.
+
+At month 600, the base-case elevator route can deliver 26,760,250 tonnes and direct launches can deliver up to 79,710,125 tonnes. The least-cost 50-year plan uses 214,083 apex flights and 585,918 ground flights. Figure~\ref{fig:network} shows the resulting division of cargo. Table~\ref{tab:sites} lists the six active ground sites. Kourou and Satish Dhawan have the same cost and capacity in the model and are interchangeable.
+\Figure{01_transport_network}{Cargo flows in the minimum-cost 50-year hybrid schedule. Band widths are proportional to the 100 million tonnes actually received on the Moon.}{fig:network}
+
+\begin{table}[!htbp]
+\centering
+\caption{Ground sites used in the 50-year hybrid plan.}\label{tab:sites}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+Launch site & Flights & Site-months & Lunar delivery (t)\\
+\midrule
+Florida & 294,508 & 599 & 36,813,500\\
+Vandenberg, California & 175,656 & 599 & 21,957,000\\
+Mahia, New Zealand & 45,923 & 599 & 5,740,375\\
+Taiyuan, China & 35,141 & 599 & 4,392,625\\
+Baikonur, Kazakhstan & 24,309 & 599 & 3,038,625\\
+Kourou, French Guiana & 10,381 & 325 & 1,297,625\\
+\midrule
+Total & 585,918 & 3,320 & 73,239,750\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Lift, apex launches, and direct launches cost \$1.606, \$11.239, and \$87.888 trillion, respectively. Including activation and site-month charges brings the total to \$100.735 trillion. Figure~\ref{fig:frontier} shows how more time allows higher use of the cheaper elevator route. Moving from 47 to 50 years saves \$1.162 trillion. At 60 years the cost falls to \$96.867 trillion, and the elevator delivers 32.13\% of the cargo.
+\Figure{02_cost_frontier}{Selected points on the minimum-cost deadline frontier. The square and diamond show the earliest single-route results. Costs use constant 2024 USD.}{fig:frontier}
+
+Under the shared 179,000 t/year lift case, the 50-year hybrid requires 728,639 ground flights, above the 637,681 slots available before the deadline. At the stated ground capacity, the minimum ground payload for a 50-year hybrid is 114.85 tonnes for per-harbor lift and 142.83 tonnes for shared lift. At 100 tonnes per flight, even the base-case hybrid takes 55.25 years. Halving the apex capacity pushes it to 53.75 years. With 236 or 2,360 annual ground slots the fastest base-case hybrid takes 176.75 or 120.33 years. The low, baseline, and high cost cases for a feasible 50-year hybrid are \$62.338, \$100.735, and \$186.629 trillion.
+
+\subsection{Capacity Ramp-Up and Lunar Receiving}
+\label{sec:ramp}
+Annual launch capacity is an infrastructure scenario. To test the expansion schedule, let each site's first $r$ full years use its tenfold historical capacity (2,360 slots per year across the ten sites), then switch to its baseline capacity (12,775 across the ten sites). Both phases use the monthly slot rule. The on-time ground slot margin at 125 tonnes per flight is $637{,}681-585{,}918=51{,}763$. Four ramp years use 41,660 of those slots, leaving 10,103 before allowing for outages or emission caps. Five years use 52,075 and leave a 39,000-tonne delivery shortfall, even with the baseline elevator schedule and successful flights. A gradual expansion can be tested by replacing the step change with year-specific site limits.
+
+The 50-year plan also requires lunar receiving capacity. The 800,001 apex and ground flights correspond to about 44 landings per day on average, and 100 million tonnes over 50 years average about 5,480 tonnes per day. These are necessary average rates. A monthly extension caps both the sum of arriving flights and $Q_t$ by lunar landing and cargo-handling capacity. Capacity during peak arrival months, including early operation with fewer landing pads and storage facilities, can be smaller than the average required rate and should be checked before using the baseline date. Ground launch pad turnaround, fleet availability, and lunar reception can be added as separate limits on the same schedule.
+
+\section{Outages, Launch Failures, and Recovery}
+\label{sec:q2}
+\subsection{Event Model and Deterministic Stress Tests}
+We apply daily outages to the monthly freight ledger. A lift outage reduces new lift capacity in proportion to its duration and severity. Closed launch windows cancel dispatches and incur no launch charge. A failed attempt destroys its loaded mass, still incurs a launch charge, and can close future windows at that ground site or harbor. Overlapping closures are combined. Historical launch experience \cite{isro} informs the cases tested. Actual lunar freight reliability and system-wide outage frequencies remain uncertain.
+
+Monthly conservation requires
+\[
+X_t=Q_t^{\mathrm{cum}}+I_t^{\mathrm{tot}}+W_t+D_t^{\mathrm{loss}},
+\]
+where $X_t$ is cumulative mass dispatched from Earth, $I_t^{\mathrm{tot}}$ is total anchor inventory, $W_t$ is in-transit mass, and $D_t^{\mathrm{loss}}$ is cumulative cargo loss. Replacement shipments consume new transport capacity. Equation~\eqref{eq:cost} is charged for actual lift and attempted flights. Replacement cargo, repairs, and reserve contracts have separate costs.
+
+We compare six equally spaced outages with one continuous outage at the same harbor. The two patterns remove the same total annual lift capacity. For a 30-day loss, both fixed schedules finish one month late, while the concentrated outage produces a sixfold larger peak monthly shortfall. Figure~\ref{fig:shortfall} shows this comparison for 6, 30, and 90 days. Moving the paired 30-day outages through the first operating year gives a 2,002--2,494 tonne peak shortfall for dispersed outages and 12,832--14,671 tonnes for continuous outages.
+\Figure{03_downtime_shortfall}{Peak monthly lunar delivery shortfall for equal annual lift losses. Each pair uses the fixed 50-year hybrid schedule.}{fig:shortfall}
+
+A weather closure of two days at Florida shifts 31 ground flights and adds one site-month. A 30-day apex closure can delay completion by zero to two months, depending on timing. When it begins after lift cargo first arrives, the peak queued inventory can rise from 15,000 to 30,208 tonnes. With only 20,000 tonnes of apex storage, the model holds excess cargo on Earth and recalculates the schedule. These examples motivate tracking actual arrival windows for water deliveries.
+
+\subsection{Replaying the failure scenarios}
+We distinguish two checks. First, we rebuilt the project's C++17 simulator and replayed identifiers 10001--11000 for each of 12 configurations. Its assertions check dispatch, loss, storage and arrival mass each month. The six paired rows in Table~\ref{tab:tether-paths} reproduce the published completion quantiles, deadline counts and rounded gaps and stocks. Second, we wrote a separate renewal simulation to test the sensitivity of those results to scheduling details.
+
+With independent failure probability $p=0.001$, the number $J$ of successful attempts before a loss satisfies $\Pr(J\ge j)=(1-p)^j$. We jump directly to that loss, complete other attempts on the same day, then skip closed dates. This uses a separate random generator and seed 20261213. The fixed test preserves the six sites' initial bookings, with new windows at those sites after the deadline. It pools anchor slots and rounds the route target to full-load equivalents. It omits detailed anchor queues. The flexible comparison opens all ten sites and pools both routes. It estimates optimistic slot availability.
+
+\begin{table}[!htb]\centering
+\caption{Completion months with 14-day local groundings. Entries give the median and 95th percentile. The last column uses 1,000 fresh paths per setting.}\label{tab:stoch}
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}\toprule
+Route & Project benchmark & Independent renewal model\\\midrule
+Elevator & 2,369 / 2,378 & 2,362 / 2,369\\
+Ground & 860 / 867 & 859 / 867\\
+Fixed hybrid & 692 / 698 & 691 / 698\\
+Flexible, ten sites & 660 / 667 & 631 / 635\\\bottomrule
+\end{tabularx}\end{table}
+Only the fixed hybrid row above also has a full replay in the paired archive. Its mean month-600 gap was 11.207 Mt. The pooled model clears the flexible target much earlier. At five days it passes 1,000 times versus the project's 687. It drops the original cost-based dispatch rule and some inventory constraints. Neither the 29-month median difference nor the pass-count discrepancy can establish an operational cutoff. We retire that cutoff and use the explicit dispatch rule in Section~\ref{sec:joint}.
+
+\Figure{04_replay}{Left, independent renewal estimates with local closures. Right, replayed first-year peak monthly gaps for synchronized and independent lanes. Fleet-wide grounding dominates lane timing.}{fig:recovery}
+
+\subsection{Common-Mode Grounding}
+As a deterministic stress test, close the January 2055 launch windows for one model month, with all sites otherwise at baseline capacity. A Florida-only closure removes 491 eligible attempts. A one-month suspension of the common vehicle at all ten sites removes 1,059. At 125 tonnes per flight, these limits differ by 71,000 tonnes of potential delivery. The four reserve locations add usable capacity during a shared-vehicle grounding only to the extent that they have access to an independently operable launcher. Section~\ref{sec:joint} tests common grounding under the revised gross-lift and emissions constraints.
+
+% Project source: q2-tether-extension.md, codex/q2-tether-redundancy,
+% Git blob ac6d16e61e8803433f717bf7eb4403d1f950c487.
+\subsection{Tether Redundancy and Sway}
+\label{sec:tether}
+\begingroup
+\setlength{\parskip}{0.28em}
+We split each harbor into two lanes, each with one 100,000-km tether and a dedicated apex anchor. This one-to-one assignment is an assumption given the differing descriptions in the problem text and glossary \cite{comap}. The pooled control and split model use the same six ground sites, bookings, and route quotas. Each lane inherits half its harbor's quota, with no cargo transfers between anchors.
+
+\textbf{Capacity and state.} Let $z_{h,c,d}$ be tether $c$'s state on day $d$, and $\omega_{t,d}$ the fraction of that day in model month $t$. We use twelve equal lift intervals and integer launch windows in a 365-day year.
+\begin{equation}
+ 0\le x_{h,c,t}\le\frac{L_h}{24}
+ \frac{\sum_d\omega_{t,d}\eta(z_{h,c,d})}{\sum_d\omega_{t,d}},
+ \qquad
+ \mathbf P=
+ \begin{pmatrix}
+ 0.984&0.012&0.004\\
+ 0.25&0.75&0\\
+ 1/6&0&5/6
+ \end{pmatrix}.
+ \label{eq:tether-state}
+\end{equation}
+The chain starts nominal. The states are nominal, sway, and mechanical stoppage, with capacity fractions $1$, $0.70$, and $0$. Climber motion and orbital perturbations motivate the sway state \cite{cohen-tether,woo-tether}. Rates and derating factors are scenario inputs. Mean sway and stoppage last four and six days. Simultaneous stoppage has stationary probability of about 0.050\% for independent tethers and 2.24\% for synchronized tethers. With one tether stopped, nominal and swaying partners retain 50\% and 35\% of harbor lift, respectively.
+
+Split cumulative slots $U_{h,t}=\lfloor K_h^At/12\rfloor$ into $\lfloor U_{h,t}/2\rfloor$ and its remainder. Monthly differences preserve the pooled total and give each anchor 716 slots per baseline year. Equation~\eqref{eq:transport} then uses
+\begin{align}
+ I_{h,c,t}&=I_{h,c,t-1}+x_{h,c,t-d_E}-a_{h,c,t}\ge0, \nonumber\\
+ Q_t&=\sum_{h,c}a^{\rm ok}_{h,c,t-d_A}+\sum_j b^{\rm ok}_{j,t-d_R}.
+ \label{eq:tether-balance}
+\end{align}
+The dispatched mass $a_{h,c,t}$ uses lane slots and payload capacity. Every attempt incurs charges. Only successful payloads ($\mathrm{ok}$) arrive. Failed cargo enters the loss ledger once. Lift faults affect new departures, and transit lags stay fixed.
+
+\textbf{Equal-loss comparison.} Synchronized closure on days 1--30 and staggered closures on days 1--30 and 61--90 each remove 14,712 tonnes of lift. Table~\ref{tab:tether-matched} measures peak monthly gaps against each topology's own no-fault arrivals and measures stock before dispatch. With its fixed assignments, the fault-free split plan is 125 tonnes short at month 600 and uses three additional apex flights to finish in month 601.
+
+\begin{table}[!htbp]
+\centering
+\caption{Matched first-year tether outages. The overlap also closes the focal harbor's outbound slots on days 31--60.}\label{tab:tether-matched}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+Topology and scenario & Peak gap (t) & Peak stock (t) & Finish (month)\\
+\midrule
+Pooled, no faults & 0 & 15,000 & 600\\
+Split, no faults & 0 & 15,042 & 601\\
+Split, synchronized outage & 14,629 & 15,042 & 601\\
+Split, staggered outages & 7,356 & 15,042 & 601\\
+Split, staggered outages plus overlap & 14,833 & 22,273 & 602\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Staggering cuts the peak gap by 49.7\%. With the overlapping launch closure, the harbor peak rises to 22,273 tonnes. The most loaded anchor peaks at 14,712 tonnes. Storage must be checked per anchor.
+
+\textbf{Paired reliability tests.} In 1,000 paired paths, corresponding slots share failure marks. Each attempted flight has 0.1\% loss probability in the rocket fault cases. Suspension lasts 14 days from the following day and overlaps are combined. Local grounding affects one site or harbor. Fleet-wide grounding affects all sites or all anchors on separate fleet clocks. Every path finished after month 600 and by month 3,600 (Table~\ref{tab:tether-paths}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Paired reliability results. Gaps and stocks are P95 values of the first-year peak monthly shortfall and peak inventory summed per harbor, respectively.}\label{tab:tether-paths}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+Tethers and rocket fault scope & Finish P50/P95 & By month 700 & Gap (t) & Stock (t)\\
+\midrule
+Pooled, local rocket faults only & 692/698 & 99\% & 64,625 & 42,208\\
+Split synchronized, local & 692/698 & 99\% & 66,606 & 37,221\\
+Split independent, local & 692/698 & 99\% & 65,798 & 37,004\\
+Split independent, fleet-wide & 864/882 & 0\% & 123,125 & 51,787\\
+Split synchronized, no rocket faults & 625/628 & 100\% & 11,373 & 15,042\\
+Split independent, no rocket faults & 626/629 & 100\% & 7,471 & 15,042\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Under local grounding, independent tethers narrow the P95 gap by 808 tonnes without changing any paired finish month. The mean paired reduction is 131 tonnes (95\% bootstrap interval 44--220 tonnes), but P95 stock at a single anchor rises from 18,683 to 19,414 tonnes. Both split local cases have transport $\mathrm{CVaR}_{95\%}$ of about \$100.846 trillion \cite{cvar}. Independence cuts the P95 gap by 34\% with rocket faults disabled. Under local faults, sway availability of 60--80\% leaves completion P95 at month 698, while fleet-wide grounding adds 184 months. These comparisons use fixed bookings and quotas.
+\par
+\endgroup
+
+\section{First-Year Water Supply}
+\label{sec:q3}
+\subsection{Demand and Inventory Model}
+Let $N=100{,}000$ be the population, $w_c$ the daily gross use in kg per resident for use category $c$, $\eta_c$ its effective recovery fraction, and $d_k$ the actual number of operating days in month $k$. The net demand in tonnes is
+\begin{equation}
+D_k=(Nd_k/1{,}000)\sum_c w_c(1-\eta_c)+D_k^{\mathrm{ind}},
+\end{equation}
+with $D_k^{\mathrm{ind}}$ reserved for any separately modeled industrial use. NASA's life-support baselines and water recovery demonstration guide the scenario ranges \cite{nasawater,nasarecycle}. The baseline uses 20 kg per person per day, 95\% effective recovery, and no local water production. For a 365-day year this gives 730,000 tonnes of gross water use and 36,500 tonnes of net consumption. With a 2,000-tonne system fill and a 6,000-tonne year-end reserve, the Earth contribution is 44,500 net tonnes. A packaging multiplier of 1.10 increases freight mass to 48,950 tonnes.
+
+Let $A$ be pre-occupancy net arrivals, $W_f$ the system fill, $Q_k^{\rm w}$ monthly water arrivals, and $U_k$ usable local production. Routine deliveries arrive at the beginning of each month. With a 10,000-tonne usable tank capacity $S_{\max}$, the constraints are
+\begin{align}
+ S_0 &= A-W_f\in[6{,}000,S_{\max}], \nonumber\\
+ S_k^+ &= S_{k-1}+Q_k^{\rm w}+U_k\le S_{\max}, \nonumber\\
+ S_k &= S_k^+-D_k\ge6{,}000 . \label{eq:water}
+\end{align}
+The baseline occupancy date follows the completion of construction deliveries, initial fill, and reserve accumulation. Packaged water shares the lift and rocket constraints of Equation~\eqref{eq:transport}. We evaluate joint schedules when flight counts, site-month charges, or tank limits change, and minimize cost across pre-occupancy and monthly deliveries. For a two-lane harbor, the interruption scenarios should use overlapping lift and dispatch closures and stock at each dedicated anchor (Section~\ref{sec:tether}). Section~\ref{sec:commission} introduces a separate commissioning milestone and a reserve rule for interruptions that can start later in the first year.
+
+\subsection{Routine Resupply}
+\begin{table}[!htbp]
+\centering
+\caption{Added cost and flights for routine first-year water supply.}\label{tab:water}
+\begin{tabularx}{\linewidth}{@{}YlYYr@{}}
+\toprule
+Construction plan & Occupancy date & Added flights before occupancy & Added flights during operation & Added cost (\$B)\\
+\midrule
+Earliest elevator & 1 Jun. 2236 & 71 apex & 321 apex & 23.517\\
+Earliest ground & 1 Oct. 2112 & 71 ground & 321 ground & 58.812\\
+Earliest hybrid & 1 Jan. 2097 & 71 ground & 321 apex & 29.915\\
+50-year hybrid & 1 Jan. 2100 & 71 ground & 321 apex & 29.911\\
+\bottomrule
+\end{tabularx}
+\end{table}
+The four schedules in Table~\ref{tab:water} retain their occupancy dates. For the 50-year plan, 8,022.73 tonnes of net water arrive before occupancy, leaving 6,022.73 tonnes usable after filling the loop. The remaining 36,477.27 tonnes arrive over twelve months on 321 apex flights. The 71 extra ground flights and two site-months cost \$10.651 billion before occupancy. Lift and apex launches after occupancy add \$19.260 billion. The listed \$29.911 billion follows directly from these charges.
+\Figure{05_normal_water_stock}{Usable water during the first calendar year under routine resupply. The tank reaches 9,204.55 tonnes after the January delivery and returns to the 6,000-tonne reserve at the ends of March and December.}{fig:stock}
+
+\subsection{Interrupted Resupply and Occupancy Criterion}
+With daily net use $d=100$ tonnes and $L$ days without deliveries, avoiding unserved demand requires $S_0\ge Ld$. Preserving the 60-day reserve requires $S_0\ge 6{,}000+Ld$. Figure~\ref{fig:watergap} shows how pre-occupancy stock changes the outcome at $L=90$ days. At 15,000 tonnes of usable inventory, 6,000 tonnes remain after the interruption. Meeting this criterion requires 17,000 net tonnes on the Moon, including the 2,000-tonne system fill. The 50-year hybrid achieves it without delaying occupancy, with a total added transport cost of \$37.019 billion. Staging all first-year water would cost \$58.802 billion and require 42,500 tonnes of usable tank capacity plus the system fill.
+\Figure{06_interrupted_water_stock}{Usable inventory for three starting stocks during a 90-day interruption. The 6,000-tonne stock empties on day 60 and leaves 3,000 tonnes of unserved demand by day 90.}{fig:watergap}
+
+If an independent direct-flight backup reaches the colony within one model month, 24 or 27 flights can cover the actual shortfall in 87- or 90-day interruptions, respectively. Those minimum emergency shipments draw down the safety reserve. With the same gross use but recovery of 90\% or 98\%, required first-year net deliveries rise to 87,000 tonnes or fall to 19,000 tonnes, including scenario-specific reserves. A complete 30-day recycling failure consumes 57,000 extra tonnes at baseline gross use. An occupancy decision should therefore verify recovery performance and storage as well as delivery reliability.
+
+\subsection{Interruptions at Any Start Date and Commissioning}
+\label{sec:commission}
+The 17,000-tonne pre-occupancy target protects a 90-day interruption that starts with 15,000 tonnes available. To protect against a start on any day of the first year, let $S(s^-)$ be stock just before any scheduled delivery at time $s$. For an outage of $L$ days with no replacement arrivals the reserve constraint is
+\begin{equation}
+ \min_{s\ \mathrm{in\ year\ 1}} S(s^-)\ \ge\ R+dL ,
+ \qquad R=6{,}000,\quad d=100,\quad L=90 .
+ \label{eq:anyday}
+\end{equation}
+Checking the pre-delivery and daily stock levels of the routine schedule gives a worst starting stock of 6,000 tonnes. At that starting stock, up to 3,000 tonnes of demand goes unserved over a 90-day interruption. With once-monthly deliveries, 15,000 tonnes at the end of a 31-day month implies that the tank must hold at least 18,100 tonnes immediately after the month's delivery.
+
+A constructive stock policy adds 9,000 tonnes to the initial usable inventory and keeps the routine monthly deliveries. The stock minimum is then 15,000 tonnes and the peak is 18,204.55 tonnes. Including initial fill, pre-occupancy water becomes 17,022.73 net tonnes. Total net deliveries through the first year rise to 53,500 tonnes because the standing buffer is retained. At a packing multiplier of 1.10, pre-occupancy water occupies 18,725 tonnes of gross payload, equivalent to 150 full or partial 125-tonne flights, 79 more than for routine pre-occupancy water. The headroom calculation for the six original sites gives enough ground slots for this increment at the fault-free baseline. The 79 flights alone add \$11.85 billion to routine water transport under the baseline flight price, before any additional site-months or tank costs. A dedicated direct-flight reserve can substitute for some storage only when dispatch, lunar arrival, and vehicle independence are demonstrated under the outage being tested.
+
+Let $T_B$ be the date construction cargo is complete, $T_C$ the date commissioning of power, habitats, and life support is complete, and $T_W$ the date the water criterion is certified. The first allowable occupancy date is
+\begin{equation}
+ T_{\mathrm{occ}}=\max\{T_B,T_C,T_W\}.
+\end{equation}
+For an illustrative commissioning period of 0, 6, or 12 months after the baseline handover on January 1, 2100, and with water ready by the corresponding date, the occupancy dates are January 2100, July 2100, and January 2101. These scenarios assume no overlapping commissioning before handover. If key equipment arrives earlier, those tasks may start before aggregate cargo delivery finishes. Monthly water release should be reindexed to the actual occupancy date and any net test consumption budgeted separately.
+
+\section{Earth-Side Environmental Impact}
+\label{sec:q4}
+\subsection{Inventory and Electricity Crossover}
+We compare routes for the same 100 million tonnes of construction cargo landed on the Moon. The inventory covers direct ground launches, upstream kerosene, lift electricity, and the assumed production and liquefaction of hydrogen for apex transfers. Facility construction, liquid oxygen production, ground logistics, and recovery operations would require additional inventories. The base-case elevator lift and apex flight produce no direct Earth atmospheric emissions within the stated boundary.
+
+We use 1,416.404 tonnes of \coeq{} per ground launch, comprising 1,161.3 tonnes from a historical Falcon program assessment and 255.104 tonnes from an upstream kerosene proxy. The black carbon factor is 13.15 tonnes per ground launch in the 15--50 km altitude band, based on a historical emissions inventory \cite{faa,brown}. Our lift uses $e_E=150{,}000$ kWh per tonne. The apex transfer adds $g_A=75.125$ tonnes of \coeq{} per attempt under the assumed liquid hydrogen supply. If that hydrogen also requires unallocated elevator capacity, the 50-year plan needs about 1.07 million tonnes of additional lift.
+
+Let $\rho_{y(t)}$ denote the electricity emission intensity in tonnes \coeq{} per kWh in the year containing month $t$, and let $g_R$ denote the ground launch greenhouse gas factor. Using attempted flights $n_{j,t}$ and $m_{h,t}$, we record the activity in the month in which it occurs:
+\begin{align}
+ G_t&=\rho_{y(t)}e_E\sum_h x_{h,t}
+       +g_R\sum_j n_{j,t}+g_A\sum_h m_{h,t},\\
+ B_t^{\rm BC}&=13.15\sum_j n_{j,t},\qquad
+ L_t^{\rm Cl}=\sum_j \ell_j^R n_{j,t}+\sum_h\ell_h^A m_{h,t}.
+\end{align}
+Here $G_t$ is in tonnes of \coeq{}, $B_t^{\rm BC}$ in tonnes of black carbon, and $L_t^{\rm Cl}$ in tonnes of elemental chlorine. Table~\ref{tab:notation} reports $\rho$ in t \coeq/kWh, whereas the results below and the figures use g \coeq/kWh; since $1\,\mathrm{t}=10^6\,\mathrm{g}$, a value in g \coeq/kWh equals $10^6$ times the corresponding tabulated value. The assumed vehicles use no chlorine-containing fuels, so $\ell_j^R=\ell_h^A=0$ in this inventory. These measures address different effects. Atmospheric modeling is required to infer ozone changes from injection altitude, latitude, and season \cite{maloney,chlorine}. Launch noise and habitat impacts can be represented through site- and season-specific scheduling limits. Florida warrants particular attention because it handles roughly half the baseline hybrid's ground flights.
+
+\begin{table}[!htbp]
+\centering
+\caption{Construction transport emissions at 350 g \coeq/kWh. Totals and annual peaks measure distinct impacts.}\label{tab:emissions}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+Plan & Total \coeq{} & Peak \coeq{} & Total black carbon & Peak black carbon\\
+ & (Gt) & (Mt/year) & (Mt) & (kt/year)\\
+\midrule
+Earliest elevator & 5.310 & 28.515 & 0 & 0\\
+Earliest ground & 1.133 & 18.095 & 10.520 & 167.991\\
+Earliest hybrid & 2.184 & 46.610 & 7.874 & 167.991\\
+50-year hybrid & 2.251 & 45.164 & 7.705 & 154.565\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Table~\ref{tab:emissions} shows that the 50-year hybrid cuts total high-altitude black carbon by 26.76\% relative to ground-only transport. At baseline grid intensity, it emits about twice as much greenhouse gas. Equating full-load emissions per delivered tonne gives
+\begin{equation}
+\rho_*=\frac{g_R/P_R-g_A/P_A}{e_E}
+\simeq 7.1535\times10^{-5}\ \mathrm{t\,CO_2e/kWh}
+=71.53\ \mathrm{g\,CO_2e/kWh}.
+\end{equation}
+Below this crossover, replacing a full ground payload with the elevator route reduces both measures (Figure~\ref{fig:crossover}). The 50-year plan uses around 4,014 TWh for lifting, so a changing grid mix must be weighted by actual electricity use in each year.
+\Figure{07_electricity_crossover}{Greenhouse gas emissions per full-payload tonne delivered. Below 71.5 g \coeq/kWh, the elevator and apex transfer have lower greenhouse gas emissions per tonne than direct ground launch.}{fig:crossover}
+
+For scale, the hybrid year-peak of 154.565 kt of high-altitude black carbon is about 550 times the 0.28 kt estimated for all 2019 launches within the same altitude band \cite{brown}. The comparison concerns emitted mass. Ozone response depends on atmospheric chemistry and injection conditions, and the 75\% caps below are policy scenarios relative to the project baseline.
+
+\subsection{Emission Budgets and Delivery Time}
+We append cumulative greenhouse gas, annual black carbon, and annual chlorine caps to the original constraints:
+\begin{equation}
+\sum_{t\le H}G_t\le\overline{G},\qquad
+\sum_{t\in y} B_t^{\rm BC}\le\overline{B}_y,\qquad
+\sum_{t\in y} L_t^{\rm Cl}\le\overline{L}_y .
+\end{equation}
+At a single black carbon factor the annual budget is equivalent to at most $\lfloor\overline{B}_y/13.15\rfloor$ ground attempts. At 350 g \coeq/kWh, shifting full flights to ground lowers greenhouse gases, so a cumulative greenhouse gas cap sets a lower bound on ground flights. For each site subset we truncate its available site-months by the annual caps and find the lowest-cost allocation covering this ground requirement. Deadline search then yields the results in Table~\ref{tab:budgets} and Figure~\ref{fig:budgets}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Earliest schedules under caps set at 75\% of the original 50-year hybrid levels.}\label{tab:budgets}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+Electricity and binding policy inputs & Months & Cost (\$T) & Total \coeq{} (Gt) & Peak BC (kt/year)\\
+\midrule
+350 g/kWh, greenhouse gases & 653 & 110.437 & 1.688 & 167.991\\
+350 g/kWh, annual black carbon & 734 & 96.416 & 2.501 & 115.917\\
+350 g/kWh, both caps & 943 & 110.435 & 1.688 & 115.917\\
+50 g/kWh, both caps & 734 & 96.416 & 1.027 & 115.917\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\Figure{08_environmental_budget}{Earliest completion with greenhouse gas (GHG) and black carbon caps at 75\% of baseline. Lower-carbon power cuts 209 months under both caps. The annual black carbon cap still keeps the schedule beyond 600 months.}{fig:budgets}
+
+At a fixed 50-year deadline and baseline electricity, raising ground flights from 585,918 to 637,681 lowers cumulative \coeq{} from 2.251 to 1.981 Gt while raising black carbon from 7.705 to 8.386 Mt. The 75\% annual black carbon cap instead permits just 8,815 annual launches with the base vehicle. Redistributing the required 585,918 flights over 50 years and ten sites still implies a minimum peak of 11,719 launches per year. Under that schedule, meeting the two caps in 50 years requires power below approximately 209.8 g \coeq/kWh and black carbon below approximately 9.89 tonnes per flight. These are joint procurement thresholds for the stated capacity assumptions.
+
+At the same baseline electricity intensity, the first-year water service adds 2.599 Mt of \coeq{} for elevator-only transport, 0.555 Mt for ground-only, and 2.231 Mt for the 50-year hybrid. The hybrid adds 933.65 tonnes of black carbon. For the fixed hybrid with 0.1\% failure and 14 days of grounding, the expected replacement activity adds about 2.249 Mt of \coeq{} and 7,711.87 tonnes of black carbon if failed attempts use the same factors. Observed fuel burn and failure altitudes would refine this approximation.
+
+\section{Engineering constraints and a joint delivery test}\label{sec:joint}
+\subsection{How much growth would 2050 require?}
+The ten site weights sum to 236. They combine different peak years, so 236 is a scale index. ISRO counted 261 worldwide attempts in 2024 and 328 in 2025 \cite{isro,isro25}. The 12,775-window design requires 39 times the latter total, dedicated to one program. For comparison, the FAA assessment at Boca Chica considers up to 25 annual orbital launches of one vehicle family \cite{faa25}. An environmental review gives no assurance of actual flights. Even the Texas allocation of 271 slots would require nearly eleven such annual programs at that scale.
+
+To separate growth from steady-state operation we set, for year $2050+j$,
+\[
+K_j=\min\{12{,}775,\ \mathrm{round}[236(1+r)^{25+j}]\}.
+\]
+Immediate saturation requires $r\ge17.31\%$ approximately. At 10\%, the first year offers 2,557 slots and the ceiling is reached in 2067. Apply largest remainders to the original site weights each year. These are stress paths. Two years of global counts cannot identify a sustained growth rate for lunar freight.
+
+\subsection{A gross lift contract changes the answer}
+Let $P=125$ t denote useful payload, $m_d$ disposable dry mass, $\delta$ the maneuver allowance, and $u$ the fractional propellant reserve. We require all hardware and propellant for each apex departure to share lift. With $g_0=9.80665$ m/s$^2$,
+\[
+m_p=(1+u)(P+m_d)\left[\exp\left(\frac{\delta}{g_0 I_{\rm sp}}\right)-1\right],
+\quad f=m_d+m_p,\quad m_H=m_p/6.5,\quad m_O=5.5m_H .
+\]
+A NASA descent study gives 1,924 m/s for one reference trajectory \cite{dash}. A separate NASA concept gives 451 s specific impulse and a 5.5 oxygen-to-hydrogen mass ratio \cite{prop}. Combining those parameters gives a scale estimate. Neither study certifies a 125 t lunar freight vehicle. We use $m_d=20$ t as a design assumption. The reserve is an allowance on ideal burn mass. Carrying unused fuel through a burn would require further sizing.
+
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Case & $\delta$ (m/s)& $u$ & H$_2$ (t)& O$_2$ (t)& $f$ (t)\\\midrule
+Descent only & 1,924 & 0 & 12.16 & 66.87 & 99.02\\
+Design allowance & 2,600 & 5\% & 18.74 & 103.08 & 141.82\\\bottomrule
+\end{tabular}
+\end{center}
+The extra 676 m/s represents an assumed maneuver allowance. Capture, transfer from the rotating apex, staging, cryogenic losses and disposal require a trajectory and vehicle design. We use the larger case for planning and test 3,200 m/s under combined stress. Direct launches retain the problem's delivered-payload convention.
+
+A calendar-independent rejection test follows. For $H$ months, total gross lift is at most $U=44{,}750(H-2)$ t. With $n$ apex flights the useful mass is bounded by $\min(Pn,U-fn)$. Maximizing over continuous $n$ yields
+\[
+D_{\max}\le P N_R + \frac{P U}{P+f},
+\]
+where $N_R$ counts ground windows that can arrive on time. Even with 637,681 ground attempts, no closures, no caps and no failures, the 600-month ceiling is 94.642 Mt for descent alone and 92.247 Mt for the design case. Water only widens the gap. This rejects a 50-year promise under either manifest, independently of our random numbers.
+
+\subsection{Bound the age of stored water}
+ISS experience includes limited container shelf life and gas permeability \cite{isswater}. It supplies no measured annual loss rate for a lunar tank farm. We therefore bound the time exposed to loss. Reserve the last year for water arrivals after construction freight clears. Require a certified transport container and account for at most one year on the Moon before handover, followed by one operating year. Treat the annual fraction $L$ of water rendered unusable as a stress parameter, distinct from recycling efficiency.
+
+Let $b=(1-L)^{1/365}$, daily makeup demand $d$ and usable stock $S_i$ after day $i$. The forward rule $S_i=bS_{i-1}-d$ is decreasing for positive stocks. Solve backward from $S_{365}=60d$ and budget the entire hold at maximum age,
+\[
+ S_{i-1}=(S_i+d)/b,\qquad
+ W=(S_0+2{,}000)/(1-L),\qquad n_W=\lceil1.10 W/125\rceil.
+\]
+\begin{table}[!htb]\centering
+\caption{Protected stock and freight. Tonnages are rounded for display. Load counts use unrounded quantities.}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}\toprule
+Recovery & $L$ & Usable $S_0$ (t)& Shipped water $W$ (t)& Loads\\\midrule
+95\% & 0 & 42,500 & 44,500 & 392\\
+95\% & 1\% & 42,745 & 45,197 & 398\\
+95\% & 5\% & 43,771 & 48,180 & 424\\
+95\% & 10\% & 45,164 & 52,405 & 462\\
+90\% & 5\% & 87,541 & 94,254 & 830\\\bottomrule
+\end{tabularx}\end{table}
+Provide bulk storage for the full shipment before losses and fill. For the design case round capacity up to 45,198 t. A forward daily replay returns the 6,000 t reserve. Quarantine, microbial growth and a whole-tank rejection may cause abrupt losses outside this smooth model. Require segregated batches and quality testing. Recalculate storage if commissioning extends the hold.
+
+\subsection{Simulate the same shipment under every constraint}
+Retain the original annual BC ceiling of 115,923.825 t and cumulative greenhouse ceiling of 1.688169532 Gt. The 13.15 t BC proxy allows 8,815 ground attempts per year. The reference power contract is 100 g \coeq/kWh. For $a$ apex and $g$ direct attempts and grid intensity $q$ in g/kWh we charge, in tonnes,
+\[
+G=a\{(P+f)0.15q+15.025m_H+0.35m_O\}+1416.404g.
+\]
+The hydrogen proxy uses $11+11.5(0.35)$ for production and liquefaction \cite{hydrogen,doe}. The oxygen debit assumes 1 kWh/kg at a separate supplier intensity of 0.35 kg/kWh. It is a procurement allowance. The descent-only diagnostic sets this debit to zero. We hold the ground inventory constant to isolate the transfer change. Ground upstream oxygen and hardware manufacture remain outside the accounting boundary.
+
+\textbf{Monthly rule.} Six lanes each lose a lift month independently with probability 0.02, a coarse approximation to the stationary stoppage share in Section~\ref{sec:tether}. It omits serial sway. Each working lane prepares $\lfloor179000/[24(P+f)]\rfloor=27$ design loads, with no carryover of unused capacity. Lift in month $t-1$ feeds apex departures in $t$ and lunar arrivals in $t+1$. Reserve up to 1,450 lunar slots per month, including failed bookings, with apex loads first. Construction needs 800,000 successes. Switch cargo only in the following dispatch month and only for arrivals in months $H-11$ through $H$. Reserve full loads even for the final partial water shipment.
+
+
+\textbf{Daily ground decisions.} Distribute each site's monthly windows by successive differences of $\lfloor dk/D_m\rfloor$ on calendar day $d$ of a $D_m$-day month. Florida gets first access, followed by the other nine sites. Both groups commit before observing that day's outcomes. Each ground or apex attempt fails independently with probability 0.001. A ground failure closes its group for the next two days, or both groups in the shared case. The January 2055 closure applies to both. Apex losses consume the load without a subsequent stand-down. Replacements use future capacity. No emergency flights are added.
+
+Each batch is capped by outstanding demand, windows, landing reservations and remaining emission budgets. We assume that the loss of a dispatched load is known before its replacement is booked. A pass requires 800,398 successful arrivals at the reference water setting. Each path verifies attempts equal losses plus successes, nonnegative receiving and BC balances, and cumulative greenhouse compliance. Use NumPy 2.5.4 with seed 261212 and separate random streams for the two routes and lift availability.
+
+\subsection{Where the schedule breaks}
+\Figure{09_engineering}{Launch growth and freight shortfalls. The annual BC limit truncates usable windows. The right panel compares a descent-only allowance with the larger design manifest. Lines connect tested horizons.}{fig:joint}
+\begin{table}[!htb]\centering
+\caption{Joint delivery tests. Each row has 1,000 paths. Gaps include packaged water in full-load equivalents. The first two rows use the lighter manifest.}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}\toprule
+Case & Years & Passes & Mean gap (Mt) & Mean GHG (Gt)\\\midrule
+Descent only & 76 & 0 & 1.002 & 1.499\\
+Descent only & 77 & 1,000 & 0 & 1.514\\
+Design & 77 & 0 & 3.672 & 1.518\\
+Design & 79 & 0 & 0.995 & 1.560\\
+Design & 80 & 1,000 & 0 & 1.575\\
+Dry mass 30 t & 80 & 0 & 0.360 & 1.600\\
+Growth 8\% & 80 & 0 & 6.224 & 1.506\\
+Power 125 g/kWh & 80 & 0 & 2.298 & 1.688\\
+90\% recovery, $L=5\%$ & 80 & 1,000 & 0 & 1.576\\
+Growth 8\% & 90 & 1,000 & 0 & 1.602\\
+Combined stress & 90 & 1,000 & 0 & 1.622\\\bottomrule
+\end{tabularx}\end{table}
+
+Median delivery is month 957 of 960. A second seed (323) also gave 1,000 passes. The 95\% Wilson lower limit of 99.62\% measures sampling uncertainty only. Shared two-day closures still gave 1,000 passes, with median month 958. BC already limits mature operations.
+
+The separate 90-year combined case uses 10\% growth, 100 g/kWh, 3,200 m/s, 5\% extra propellant, 0.2\% flight losses, four-day closures, 5\% lane outages, 90\% recovery and 5\% water loss.
+
+\section{What must be true before commitment?}
+\textbf{Budget the whole manifest.} The 80-year design averages 151,575 apex and 649,625 ground attempts. With the original assumed tariffs, variable spending is
+\[
+ C= a[52.5+0.06(P+f)]+150g\quad\text{in millions of 2024 dollars}.
+\]
+The mean is \$107.828 trillion. Site fees add at most \$6 billion. Stage and propellant costs must fit the assumed flight tariffs. Storage, facilities and financing are excluded. A \$10M direct price increase adds \$6.50 trillion.
+
+\textbf{Contract for energy per delivered load.} Using the rounded mean manifest, the cumulative ceiling implies
+\[
+q\le \frac{G^*-1416.404g-a(15.025m_H+0.35m_O)}
+{0.15a(P+f)}=118.67\ {\rm g/kWh}.
+\]
+This limit holds the manifest fixed. The full 125 g/kWh simulation exhausts the budget before handover. At 100 g/kWh the corresponding lift energy ceiling is 178.0 MWh per gross tonne. Compare this with the assumed 150 MWh/t using measured input power and total lifted mass. The full-load route crossover also moves from 71.53 to 27.45 g/kWh as stage mass and upstream emissions enter the ledger.
+
+\textbf{Decision rule.} Plan for 80 years. At 8\% growth test 90 years. For excess power or mass, reoptimize the route split first. Only the capacity bound rules out every dispatch policy under the specified hardware.
+
+\textbf{Pilot requirements.} Measure arrival velocities, fuel burn, daily unloading queues and usable water after storage. Payload scale and launch cadence remain unverified. Handover excludes commissioning.
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{Letter to the Moon Colony Management Agency}
+\section*{Letter to the Moon Colony Management Agency}
+Dear Moon Colony Management Agency,
+
+We recommend a hybrid freight program with an 80-year planning horizon starting in 2050. Keep a 90-year alternative for slower launch expansion. Please withhold a fixed move-in date until commissioning and water certification are complete.
+
+\textbf{Reopen the freight contract.} Even under perfect service, our lighter transfer design delivers at most 94.64 million tonnes in 50 years against a 100-million-tonne construction requirement. The difference arises because the elevator also carries the landing stage, hydrogen and oxygen. Ask every bidder to demonstrate a complete mass balance from the Earth port to the lunar surface.
+
+\textbf{Test launch growth against milestones.} Our planning case calls for 2,557 ground windows in 2050, rising to 12,775 by 2067. Those numbers describe required capacity. If long-run growth follows the 8\% case, the 80-year plan falls short by 6.22 million tonnes on average. The 90-year alternative passed the slower-growth test. Update the launch calendar annually with actual qualified windows.
+
+\textbf{Negotiate power before extending the schedule.} Our 80-year option costs approximately \$108 trillion in variable transport spending at illustrative prices. It passed all 1,000 design trials at 100 grams of carbon dioxide equivalent per kilowatt-hour. At 125 grams, the greenhouse budget ran out. Longer operations alone cannot guarantee compliance.
+
+\textbf{Send water late.} Complete the construction freight first. Reserve 398 successful water flights in the last year and provide at least 45,198 tonnes of bulk storage at the assumed loss rate. Test sealed batches under lunar conditions and confirm 95\% recovery at full load. At 90\% recovery and 5\% annual storage loss, the requirement rises to 830 loads.
+
+Use these figures as pilot acceptance criteria. Before authorizing residents to travel, verify landing throughput, power, habitats, water quality and the projected 60-day closing reserve together.
+
+\medskip
+Sincerely,\\
+The Modeling Team
+\clearpage
+
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{comap} COMAP. \href{https://www.contest.comap.com/undergraduate/contests/mcm/contests/2026/problems/2026_MCM_Problem_B.pdf}{2026 MCM Problem B: Creating a Moon Colony Using a Space Elevator System}. 2026.
+\bibitem{isro} ISRO. \href{https://www.isro.gov.in/ISRO_EN/ISSAR_2024.html}{Indian Space Situational Assessment Report for 2024}.
+\bibitem{cvar} Rockafellar, R. T., and Uryasev, S. \href{https://doi.org/10.21314/JOR.2000.038}{Optimization of Conditional Value-at-Risk}. \textit{Journal of Risk}, 2000.
+\bibitem{cohen-tether} Cohen, S. S., and Misra, A. K. \href{https://doi.org/10.1016/j.actaastro.2008.10.003}{The effect of climber transit on the space elevator dynamics}. \textit{Acta Astronautica}, 2009.
+\bibitem{woo-tether} Woo, P., and Misra, A. K. \href{https://doi.org/10.1016/j.actaastro.2010.04.023}{Dynamics of a partial space elevator with multiple climbers}. \textit{Acta Astronautica}, 2010.
+\bibitem{nasawater} Ewert, M. K., Chen, T. T., and Powell, C. D. \href{https://ntrs.nasa.gov/api/citations/20210024855/downloads/BVAD_2.15.22-final.pdf}{Life Support Baseline Values and Assumptions Document}. NASA/TP-2015-218570/REV2, 2022, Table 4-20.
+\bibitem{nasarecycle} NASA. \href{https://www.nasa.gov/missions/station/iss-research/nasa-achieves-water-recovery-milestone-on-international-space-station/}{NASA Achieves Water Recovery Milestone on International Space Station}. NASA, June 2023.
+\bibitem{faa} FAA. \href{https://www.faa.gov/sites/faa.gov/files/space/environmental/nepa_docs/SpaceX_Falcon_Program_Final_EA_and_FONSI.pdf\#page=91}{Final Environmental Assessment and Finding of No Significant Impact for SpaceX Falcon Launches at Kennedy Space Center and Cape Canaveral Air Force Station, Brevard County, Florida}. FAA Office of Commercial Space Transportation, July 2020, Table 4-4.
+\bibitem{brown} Brown, T. F. M., et al. \href{https://doi.org/10.1029/2024EA003668}{Worldwide Rocket Launch Emissions 2019: An Inventory for Use in Global Models}. \textit{Earth and Space Science}, 11(10), 2024, Table 2.
+\bibitem{maloney} Maloney, C. M., et al. \href{https://doi.org/10.1029/2021JD036373}{The Climate and Ozone Impacts of Black Carbon Emissions From Global Rocket Launches}. \textit{Journal of Geophysical Research: Atmospheres}, 127(12), 2022.
+\bibitem{gcat} J. McDowell. \href{https://planet4589.org/space/gcat/tsv/launch/launch.tsv}{General Catalog of Artificial Space Objects, launch log}. Project extraction, 2023--2025.
+\bibitem{earth} NASA JPL. \href{https://ssd.jpl.nasa.gov/sats/phys_par/}{Planetary Satellite Physical Parameters}, Earth GM.
+\bibitem{hydrogen} IEA. \href{https://www.iea.org/reports/global-hydrogen-review-2024/ghg-emissions-of-hydrogen-and-its-derivatives}{Global Hydrogen Review 2024}, emissions of hydrogen and derivatives.
+\bibitem{doe} US DOE. \href{https://www.hydrogen.energy.gov/docs/hydrogenprogramlibraries/pdfs/9013_energy_requirements_for_hydrogen_gas_compression.pdf}{Energy Requirements for Hydrogen Gas Compression and Liquefaction}, Record 9013.
+\bibitem{isro25} ISRO. \href{https://www.isro.gov.in/Indian_Space_Situational_Awareness_Report_2025.html}{Indian Space Situational Awareness Report for 2025}, global scenario.
+\bibitem{faa25} FAA. \href{https://www.faa.gov/space/stakeholder_engagement/spacex_starship}{Starship/Super Heavy at Boca Chica}, tiered environmental assessment.
+\bibitem{dash} NASA. \href{https://ntrs.nasa.gov/citations/20080013516}{Descent Assisted Split Habitat Lunar Lander Concept}, NTRS 20080013516, trajectory comparison, p. 5.
+\bibitem{prop} NASA. \href{https://ntrs.nasa.gov/api/citations/20190031985/downloads/20190031985_rev1.pdf\#page=64}{NTRS 20190031985}, propulsion data, p. 64.
+\bibitem{isswater} Brown, C. A., and Tobias, B. \href{https://ntrs.nasa.gov/citations/20200010347}{History, Current Operations and Management of Water Systems on the ISS}. SpaceOps, 2020, p. 6.
+\bibitem{chlorine} Li, Y., et al. \href{https://doi.org/10.5194/acp-26-3621-2026}{The impact of rocket-emitted chlorine on stratospheric ozone}. \textit{Atmospheric Chemistry and Physics}, 26(5), 3621--3635, 2026.
+\bibitem{codex} OpenAI. \href{https://openai.com/codex/}{Codex}, GPT-6-based coding assistant. OpenAI, 2026.
+\bibitem{gemini} Google. \href{https://gemini.google.com/}{Gemini}. Exact version undocumented in the project records.
+\end{thebibliography}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{Report on Use of AI Tools}
+\section*{Report on Use of AI Tools}
+
+\textbf{OpenAI Codex \cite{codex}.} The authors used Codex for English translation, drafting, LaTeX integration, plotting and model development. On receiving a request to examine launch frequency, propellant, stored water and historical simulations, Codex reviewed public sources, ran the existing C++ tether model, wrote an independent renewal comparison, implemented the joint experiments and revised the conclusions. The accompanying scripts distinguish the original replay from new simulations. The independent check did not reproduce the flexible five-day threshold. These calculations provide conditional evidence and require separate engineering qualification.
+
+\textbf{Google Gemini \cite{gemini}.} The project notes credit Gemini with background synthesis and an initial feasibility discussion. The manuscript also records assistance with English wording. The supplied records give no exact model version or complete prompt history.
+
+\label{last-page}
+\end{document}
+
+
+
